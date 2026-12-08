@@ -391,8 +391,10 @@ inte när \code{group} anges.}
 
 \item{color_na}{Fyllnadsfärg för områden som saknar värde.}
 
-\item{breaks_round_labels}{\code{TRUE} flyttar upp den nedre gränsen i varje intervall ett
-steg för renare etiketter (t.ex. "5,0-5,9" i stället för "4,9-5,9").}
+\item{breaks_round_labels}{Används inte längre (behålls så att äldre anrop fungerar).
+Klassetiketterna överlappar aldrig: varje klass slutar ett steg under nästa gräns,
+t.ex. "4,0-4,9" och "5,0-5,9" med gränserna 4, 5 och 6, och värdena klassas efter
+avrundning till etiketternas decimaler.}
 
 \item{breaks_custom_change}{Numerisk vektor med egna klassgränser för förändringsläget,
 t.ex. \code{c(-5, -2, 0, 2, 5, 10)}. \code{NULL} (standard) ger samma metod som \code{breaks_method},

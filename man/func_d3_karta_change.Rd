@@ -226,8 +226,10 @@ nedre gräns men inte sin övre. Med heltalsgränser och heltalsvärden skrivs k
 [0, 2) som "0-1"; har värdena decimaler skrivs den med minst en decimal, "0,0-1,9", så
 att etiketten visar vilka värden som ingår.}
 
-\item{breaks_round_labels}{\code{TRUE} flyttar upp den nedre gränsen i varje intervall ett
-steg för renare etiketter (t.ex. "5,0-5,9" i stället för "4,9-5,9").}
+\item{breaks_round_labels}{Används inte längre (behålls så att äldre anrop fungerar).
+Klassetiketterna överlappar aldrig: varje klass slutar ett steg under nästa gräns,
+t.ex. "4,0-4,9" och "5,0-5,9" med gränserna 4, 5 och 6, och värdena klassas efter
+avrundning till etiketternas decimaler.}
 
 \item{percentage_growth}{\code{TRUE} räknar procentuell förändring i stället för absolut
 förändring.}

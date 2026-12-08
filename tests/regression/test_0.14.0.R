@@ -151,7 +151,7 @@ test("13c utan tidsreglage: heltalsetiketter (func_d3_karta och _change)",
 js <- readLines(file.path(pkg, "inst", "js", "karta.js"), encoding = "UTF-8")
 test("6a karta.js: klassraden styrs av TT.class", any(grepl("if (TT.class) {", js, fixed = TRUE)))
 test("6b karta.js: klassen räknas på det avrundade värdet",
-     any(grepl("cl[i] = classify(d[i], ms.breaks)", js, fixed = TRUE)))
+     any(grepl("cl[i] = classify(d[i], ms.breaks", js, fixed = TRUE)))   # 0.15.0: + ms.class_decimals
 
 writeLines(paste(names(resultat), resultat), file.path(ut, "regressionstest_0.14.0.txt"))
 cat("\n", sum(resultat == "OK"), "av", length(resultat), "tester gick igenom\n")

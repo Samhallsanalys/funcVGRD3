@@ -190,8 +190,10 @@
 #'   tvåfärgad skala (bra för förändring). `NULL` (standard) ger en färgskala. Används
 #'   inte när `group` anges.
 #' @param color_na Fyllnadsfärg för områden som saknar värde.
-#' @param breaks_round_labels `TRUE` flyttar upp den nedre gränsen i varje intervall ett
-#'   steg för renare etiketter (t.ex. "5,0-5,9" i stället för "4,9-5,9").
+#' @param breaks_round_labels Används inte längre (behålls så att äldre anrop fungerar).
+#'   Klassetiketterna överlappar aldrig: varje klass slutar ett steg under nästa gräns,
+#'   t.ex. "4,0-4,9" och "5,0-5,9" med gränserna 4, 5 och 6, och värdena klassas efter
+#'   avrundning till etiketternas decimaler.
 #' @param breaks_custom_change Numerisk vektor med egna klassgränser för förändringsläget,
 #'   t.ex. `c(-5, -2, 0, 2, 5, 10)`. `NULL` (standard) ger samma metod som `breaks_method`,
 #'   eller lika intervall när huvudkartan har egna klassgränser (`breaks_method =
@@ -609,14 +611,18 @@ func_d3_karta_brytpunkter <- function(values, method, custom = NULL, n_groups = 
   inner  <- unique(inner)
   breaks <- c(-Inf, inner, Inf)
 
-  # Klassen omfattar sin nedre gräns men inte sin övre (cut med right = FALSE). Med
-  # heltalsgränser skrivs den övre gränsen därför ett steg under nästa gräns: "40-44" när
-  # värdena är heltal, "40,0-44,9" när de har decimaler (44,7 ingår ju i klassen).
+  # Klassen omfattar sin nedre gräns men inte sin övre (cut med right = FALSE). Den övre gränsen
+  # skrivs därför ett steg under nästa gräns, där steget är den minsta enhet etiketterna visar:
+  # "40-44" när värdena och gränserna är heltal, "40,0-44,9" och "4,0-4,8"/"4,9-5,8" med decimaler,
+  # så att inget värde står i två etiketter (som func_graf_karta i funcVGR). Värdena klassas efter
+  # avrundning till etiketternas decimaler (func_d3_karta_klass, classify i karta.js).
   has_dec  <- any(inner != floor(inner))
-  dp_grans <- if (has_dec) max(1, decimals) else 0   # gränsernas egna decimaler
+  grans_dec <- 0   # gränsernas egna decimaler (högst 6)
+  while (grans_dec < 6 && any(abs(inner * 10^grans_dec - round(inner * 10^grans_dec)) > 1e-9)) grans_dec <- grans_dec + 1
   dec_values <- signif(dec_values[is.finite(dec_values)], 15)
-  dp       <- if (has_dec || any(dec_values != round(dec_values))) max(1, decimals) else 0
-  fmt      <- function(x, d = dp) format(x, nsmall = d, big.mark = " ", decimal.mark = ",",
+  dp       <- if (has_dec || any(dec_values != round(dec_values))) max(1, decimals, grans_dec) else 0
+  dp_grans <- if (has_dec) dp else 0
+  fmt      <- function(x, d = dp) format(round(x, d), nsmall = d, big.mark = " ", decimal.mark = ",",
                                        scientific = FALSE, trim = TRUE)
 
   n <- length(breaks)
@@ -627,8 +633,9 @@ func_d3_karta_brytpunkter <- function(values, method, custom = NULL, n_groups = 
     c(paste0("< ", fmt(breaks[2], dp_grans)),
       if (n > 3) vapply(2:(n - 2), function(i) {
         lower <- breaks[i]; upper <- breaks[i + 1]
-        lo_disp <- if (round_labels && has_dec && i > 2) lower + 10^(-dp) else lower
-        up_disp <- if (has_dec) upper else round(upper - 10^(-dp), dp)
+        # round_labels (breaks_round_labels) behövs inte längre: etiketterna överlappar aldrig
+        lo_disp <- lower
+        up_disp <- round(upper - 10^(-dp), dp)
         # Tankstreck när en gräns är negativ, annars blir det "-1,3--0,5"
         sep <- if (lower < 0 || up_disp < 0) " – " else "-"
         paste0(fmt(lo_disp), sep, fmt(up_disp))
@@ -639,8 +646,10 @@ func_d3_karta_brytpunkter <- function(values, method, custom = NULL, n_groups = 
   list(breaks = breaks, labels = labels, decimals = dp)
 }
 
+# Värdet klassas som etiketten visar det: avrundat till etiketternas decimaler (samma som karta.js)
 func_d3_karta_klass <- function(values, brp) {
-  as.integer(cut(values, breaks = brp$breaks, labels = FALSE, include.lowest = TRUE, right = FALSE)) - 1L
+  as.integer(cut(round(values, brp$decimals), breaks = brp$breaks, labels = FALSE,
+                 include.lowest = TRUE, right = FALSE)) - 1L
 }
 
 func_d3_karta_farger <- function(brp, color, color_low, color_negative, color_position) {
@@ -953,6 +962,7 @@ func_d3_karta_bygg <- function(p, standardlage = "niva") {
       # Värdena hämtas ur spec$level_values och klasserna räknas i webbläsaren från de inre
       # klassgränserna, med samma regel som func_d3_karta_klass()
       breaks       = as.list(brp$breaks[is.finite(brp$breaks)]),
+      class_decimals = brp$decimals,   # värdet avrundas till etiketternas decimaler innan det klassas
       subtitles    = stats::setNames(lapply(ar, function(a) func_d3_rader(p$subtitle)), ar),
       legend_title = leg_titel,
       value_label  = p$tooltip_value_label %||% leg_titel %||% p$df_value,
@@ -1016,6 +1026,7 @@ func_d3_karta_bygg <- function(p, standardlage = "niva") {
       # Förändring, från- och tillvärden och klasser räknas i webbläsaren ur spec$level_values
       # (samma beräkning som .forandring ovan); klassgränserna kommer härifrån
       breaks       = as.list(brp$breaks[is.finite(brp$breaks)]),
+      class_decimals = brp$decimals,   # värdet avrundas till etiketternas decimaler innan det klassas
       percentage   = isTRUE(p$percentage_growth),
       from_year    = forsta,
       subtitles    = stats::setNames(lapply(ar_for, function(a) {

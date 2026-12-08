@@ -78,6 +78,13 @@
   sin plats.
 * `func_d3_stapeldiagram()`: en numerisk x-axel med `x_number_format = "whole"` får inga
   brutna skalstreck (som 2002,5, som skrevs "2002"), som i linjediagrammet.
+* `func_d3_karta()` och `func_d3_karta_change()`: klassgränser med decimaler gav etiketter
+  som överlappade ("4,9-5,9", "5,9-6,9"), så samma värde stod i två klasser. Varje klass slutar
+  nu ett steg under nästa gräns ("4,0-4,8", "4,9-5,8"), som `func_graf_karta()` i funcVGR, och
+  värdena klassas efter avrundning till etiketternas decimaler, i R och i webbläsaren, så att
+  4,96 (visas "5,0") får färgen för "5,0-5,9". `breaks_round_labels` används inte längre (den
+  flyttade upp den nedre gränsen för att dölja överlappet); argumentet finns kvar så att äldre
+  anrop fungerar. Heltalsgränser var redan rätt och är oförändrade.
 
 ## Dokumentation
 

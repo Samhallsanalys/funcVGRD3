@@ -78,9 +78,11 @@
       years.forEach(function (y) { ut[y] = withoutMissing(o, y); });
       return ut;
     }
-    // Klass ur de inre klassgränserna: antal gränser som värdet når upp till (cut med right = FALSE)
-    function classify(v, br) {
+    // Klass ur de inre klassgränserna: antal gränser som värdet når upp till (cut med right = FALSE).
+    // Värdet avrundas först till etiketternas decimaler (dec), som i R och i tooltipen
+    function classify(v, br, dec) {
       if (v == null || isNaN(v)) return null;
+      if (dec != null) v = vgrD3.roundHalfEven(v, dec);
       var c = 0;
       for (var k = 0; k < br.length; k++) if (v >= br[k]) c++;
       return c;
@@ -103,7 +105,7 @@
       } else {
         ms.values = level ? levelById : null;
         ms.classes = ms.classes ? perYear(ms.classes)
-          : perYear(level, function (v) { return classify(v, ms.breaks); });
+          : perYear(level, function (v) { return classify(v, ms.breaks, ms.class_decimals); });
       }
     });
 
@@ -126,7 +128,7 @@
           // räknas på samma värde: 3,3 - 8,3 = -5,0000000000000009 visas som -5,0 och hör till
           // klassen från -5, inte "< -5"
           d[i] = v == null ? null : +v.toPrecision(15);
-          cl[i] = classify(d[i], ms.breaks);
+          cl[i] = classify(d[i], ms.breaks, ms.class_decimals);
         }
         ms.values[y] = byId(d);
         ms.from[y] = withoutMissing(fromById, y);
