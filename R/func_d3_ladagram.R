@@ -22,13 +22,18 @@
 #' @param df Data frame med ett värde per rad (och per filtervärde). Ett
 #'   `sf`-objekt går också bra; geometrin används inte. Obligatorisk.
 #' @param x_value Kolumn med kategorierna, en låda per kategori. `NULL`
-#'   (standard) ger en låda för alla värden.
+#'   (standard) ger en låda för alla värden. Saknade värden och texten `"NA"`
+#'   blir en gemensam låda `"NA"`, som alltid står sist, även med `sort_by` och
+#'   sorteringsmenyn. Detsamma gäller `group` (en grå grupp `"NA"` som inte
+#'   behöver någon färg i `colors`).
 #' @param y_value Namn på den numeriska kolumn vars fördelning ska visas, som
 #'   text. Obligatorisk.
 #' @param group Kolumn som delar upp lådorna i färger bredvid varandra inom
 #'   varje kategori, t.ex. kön. `NULL` = en färg.
 #' @param horizontal `TRUE` ger liggande lådor (kategorierna på den lodräta
-#'   axeln).
+#'   axeln). Den första kategorin står överst, och `x_axis_*` och `x_angle`
+#'   gäller fortfarande kategoriaxeln, som i `func_graf_ladagram()` (ett
+#'   liggande stapeldiagram har första kategorin nederst).
 #' @param sort_by Lådornas ordning: `"value_asc"` eller `"value_desc"` (efter
 #'   medianen för alla värden), `"name_asc"` eller `"name_desc"`. `NULL` =
 #'   kategoriernas ordning.
@@ -68,7 +73,8 @@
 #'   efter medianen eller namnet (för det valda filtervärdet).
 #' @param interactive_filter_column Kolumn (t.ex. år) som visas som en rullista
 #'   med uppspelningsknapp; lådorna glider till sina nya värden när värdet byts.
-#'   `NULL` = ingen rullista.
+#'   `NULL` = ingen rullista. Rader där kolumnen saknar värde kan inte visas
+#'   (rullistan har ingen post för `NA`); det ger en varning.
 #' @param interactive_filter_same_y `TRUE` ger samma värdeaxel för alla
 #'   filtervärden. `FALSE` anpassar axeln till varje värde.
 #' @param interactive_legend Klicka på en grupp i förklaringen för att dölja
@@ -81,8 +87,9 @@
 #'
 #' @return Ett `vgr_d3`-objekt som ritas när det skrivs ut och sparas med
 #'   [func_d3_spara()]. Med `debug = TRUE` en lista med diagnostik (med
-#'   statistiken per låda i `boxes`). Finns inga värden att rita visar
-#'   diagrammet texten "Inga data att visa".
+#'   statistiken per låda i `boxes`). Finns inga värden att rita returneras
+#'   `NULL` med en varning, som i `func_graf_ladagram()`. I `+`-syntaxen
+#'   (`d3_boxplot()`) visar diagrammet i stället texten "Inga data att visa".
 #' @seealso [func_d3_histogram()], [func_d3_stapeldiagram()]
 #' @export
 #'
@@ -212,6 +219,16 @@ func_d3_ladagram <- function(
     angivna <- setdiff(names(as.list(match.call()))[-1], ".rendera")
     obj <- func_d3_nytt_objekt("ladagram", mget(angivna, envir = environment()))
     if (debug) return(attr(func_d3_spec(obj), "debug"))
+    # Inga värden att rita: varna och returnera NULL redan vid anropet, som func_graf_ladagram
+    # (objektet byggs annars först när det skrivs ut). Objektet byggs först, så att ett felaktigt
+    # anrop (t.ex. en icke-numerisk y_value eller ett ogiltigt argument) ger sitt vanliga fel
+    if (!missing(df) && !missing(y_value) && is.data.frame(df) && is.character(y_value) &&
+        length(y_value) == 1 && y_value %in% names(df) &&
+        is.numeric(df[[y_value]]) && !any(is.finite(df[[y_value]]))) {
+      invisible(suppressMessages(suppressWarnings(func_d3_spec(obj))))
+      warning("func_d3_ladagram: no values to draw. Check your data and y_value. Returning NULL.", call. = FALSE)
+      return(NULL)
+    }
     return(obj)
   }
 
@@ -263,12 +280,18 @@ func_d3_ladagram_bygg <- function(p) {
     df <- df[finite, , drop = FALSE]
   }
 
-  # --- Kategorier: en låda för alla värden utan x_value; saknad kategori blir en egen låda "NA", sist om inte sort_by sorterar in den bland de andra ---
+  # Rader där filterkolumnen saknar värde kan inte visas: rullistan har ingen post för NA
+  if (!is.null(filt) && anyNA(df[[filt]]))
+    warning(sprintf("func_d3_ladagram: %d rows with NA in interactive_filter_column '%s' can't be shown (the filter has no NA value)",
+                    sum(is.na(df[[filt]])), filt), call. = FALSE)
+
+  # --- Kategorier: en låda för alla värden utan x_value; saknad kategori blir en egen låda "NA", alltid sist.
+  # Texten "NA" och saknade värden är samma låda (som i func_graf_ladagram), så "NA" är en nivå ---
   x_col <- x_value %||% ".alla"
   if (is.null(x_value)) df$.alla <- rep("", nrow(df))
   cat_levels <- if (is.factor(df[[x_col]])) setdiff(levels(droplevels(df[[x_col]])), NA)
                 else unique(stats::na.omit(as.character(df[[x_col]])))
-  if (anyNA(as.character(df[[x_col]]))) cat_levels <- c(cat_levels, "NA")
+  if (anyNA(as.character(df[[x_col]])) || "NA" %in% cat_levels) cat_levels <- c(setdiff(cat_levels, "NA"), "NA")
   df$.x <- as.character(df[[x_col]]); df$.x[is.na(df$.x)] <- "NA"
 
   # --- Facetter och grupper (samma regler som func_graf_ladagram); saknad grupp/facett blir "NA" ---
@@ -286,9 +309,11 @@ func_d3_ladagram_bygg <- function(p) {
   group_levels <- character(0)
   farg_map <- NULL
   if (!is.null(group)) {
-    na_grupp <- anyNA(as.character(df[[group]]))
     group_levels <- if (is.factor(df[[group]])) setdiff(levels(droplevels(df[[group]])), NA)
                     else unique(stats::na.omit(as.character(df[[group]])))
+    # Saknad grupp blir en egen grå grupp "NA" sist; texten "NA" hör till den
+    na_grupp <- anyNA(as.character(df[[group]])) || "NA" %in% group_levels
+    group_levels <- setdiff(group_levels, "NA")
     colors <- p$colors
     if (is.null(colors)) colors <- viridisLite::viridis(max(length(group_levels), 1), option = "D")
     if (!is.null(names(colors))) {
@@ -315,6 +340,7 @@ func_d3_ladagram_bygg <- function(p) {
       value_desc = cat_levels[order(-cat_med)],
       name_asc   = sort(cat_levels),
       name_desc  = sort(cat_levels, decreasing = TRUE))
+    cat_levels <- c(setdiff(cat_levels, "NA"), intersect("NA", cat_levels))   # "NA" alltid sist
   }
 
   # ============================================================

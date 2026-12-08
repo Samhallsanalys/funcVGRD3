@@ -166,7 +166,10 @@ func_d3_boxplot(
 \code{sf}-objekt går också bra; geometrin används inte. Obligatorisk.}
 
 \item{x_value}{Kolumn med kategorierna, en låda per kategori. \code{NULL}
-(standard) ger en låda för alla värden.}
+(standard) ger en låda för alla värden. Saknade värden och texten \code{"NA"}
+blir en gemensam låda \code{"NA"}, som alltid står sist, även med \code{sort_by} och
+sorteringsmenyn. Detsamma gäller \code{group} (en grå grupp \code{"NA"} som inte
+behöver någon färg i \code{colors}).}
 
 \item{y_value}{Namn på den numeriska kolumn vars fördelning ska visas, som
 text. Obligatorisk.}
@@ -218,7 +221,9 @@ blått, \code{"#2E86AB"}).}
 datorn, annars används \code{"sans"} (med ett meddelande).}
 
 \item{horizontal}{\code{TRUE} ger liggande lådor (kategorierna på den lodräta
-axeln).}
+axeln). Den första kategorin står överst, och \verb{x_axis_*} och \code{x_angle}
+gäller fortfarande kategoriaxeln, som i \code{func_graf_ladagram()} (ett
+liggande stapeldiagram har första kategorin nederst).}
 
 \item{sort_by}{Lådornas ordning: \code{"value_asc"} eller \code{"value_desc"} (efter
 medianen för alla värden), \code{"name_asc"} eller \code{"name_desc"}. \code{NULL} =
@@ -322,7 +327,8 @@ eller visa dess lådor, dubbelklicka för att bara visa den gruppen.}
 
 \item{interactive_filter_column}{Kolumn (t.ex. år) som visas som en rullista
 med uppspelningsknapp; lådorna glider till sina nya värden när värdet byts.
-\code{NULL} = ingen rullista.}
+\code{NULL} = ingen rullista. Rader där kolumnen saknar värde kan inte visas
+(rullistan har ingen post för \code{NA}); det ger en varning.}
 
 \item{interactive_filter_default}{Filtervärdet som visas först. \code{NULL} = det
 sista.}
@@ -359,8 +365,9 @@ det inte får plats.}
 \value{
 Ett \code{vgr_d3}-objekt som ritas när det skrivs ut och sparas med
 \code{\link[=func_d3_spara]{func_d3_spara()}}. Med \code{debug = TRUE} en lista med diagnostik (med
-statistiken per låda i \code{boxes}). Finns inga värden att rita visar
-diagrammet texten "Inga data att visa".
+statistiken per låda i \code{boxes}). Finns inga värden att rita returneras
+\code{NULL} med en varning, som i \code{func_graf_ladagram()}. I \code{+}-syntaxen
+(\code{d3_boxplot()}) visar diagrammet i stället texten "Inga data att visa".
 }
 \description{
 D3-version av \code{func_graf_ladagram()} i funcVGR, med samma parametrar,

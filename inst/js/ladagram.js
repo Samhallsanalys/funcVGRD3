@@ -66,12 +66,15 @@
       var present = {};
       shown.forEach(function (b) { present[b.x] = true; });
       var cats = spec.categories.filter(function (c) { return !freeCat || present[c]; });
-      if (state.sort === "name_asc") return cats.slice().sort(function (a, b) { return a.localeCompare(b, "sv"); });
-      if (state.sort === "name_desc") return cats.slice().sort(function (a, b) { return b.localeCompare(a, "sv"); });
+      // Kategorin "NA" (saknat värde) står alltid sist, som i R
+      var naSist = function (a, b) { return (a === "NA") - (b === "NA"); };
+      if (state.sort === "name_asc") return cats.slice().sort(function (a, b) { return naSist(a, b) || a.localeCompare(b, "sv"); });
+      if (state.sort === "name_desc") return cats.slice().sort(function (a, b) { return naSist(a, b) || b.localeCompare(a, "sv"); });
       if (state.sort === "value_asc" || state.sort === "value_desc") {
         var med = (spec.cat_median && spec.cat_median[state.filter] && spec.cat_median[state.filter][f]) || {};
         var sign = state.sort === "value_desc" ? -1 : 1;
         return cats.slice().sort(function (a, b) {
+          if (naSist(a, b)) return naSist(a, b);
           if (med[a] == null) return med[b] == null ? 0 : 1;
           if (med[b] == null) return -1;
           return sign * (med[a] - med[b]);

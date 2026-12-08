@@ -164,8 +164,13 @@ Samma historik finns i NEWS.md och visas i R med `news(package = "funcVGRD3")`.
   * En meny sorterar lådorna efter medianen eller namnet (`interactive_sort`).
   * Klicka i förklaringen för att dölja en grupp, dubbelklicka för att bara visa den.
   * `interactive_filter_column` ger en rullista med uppspelning, t.ex. för år, där lådorna
-    glider till sina nya värden.
+    glider till sina nya värden. Rader där filterkolumnen saknar värde kan inte visas och ger
+    en varning.
   * `y_break_line_label` skriver text vid referenslinjerna.
+  * Saknade värden och texten `"NA"` blir en gemensam låda (eller grå grupp) `"NA"`, som
+    alltid står sist, även med `sort_by` och sorteringsmenyn.
+  * Finns inga värden att rita varnar funktionen och returnerar `NULL`, som
+    `func_graf_ladagram()`. I `+`-syntaxen visar diagrammet texten "Inga data att visa".
 * `d3_boxplot()`: lådagrammet i `+`-syntaxen, t.ex.
   `d3_plot(df) + d3_boxplot(x_value = "region", y_value = "inkomst")`.
 * `func_d3_ytdiagram()`: nytt interaktivt ytdiagram, staplat (`area_type = "stacked"`) eller
