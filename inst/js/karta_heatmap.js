@@ -38,6 +38,7 @@
     // -------------------------------------------------------------------------
     var m = spec.margin;
     var box = { x0: m.l, y0: m.t, x1: W - m.r, y1: H - m.b };
+    vgrD3.autoWrap(svg, spec, box);
     svg.append("rect").attr("width", W).attr("height", H).attr("fill", "#ffffff");
     var y = box.y0 + (T.title.length ? T.title_margin_top : 0);
     var titleH = T.title.length * T.title_size * 1.2;

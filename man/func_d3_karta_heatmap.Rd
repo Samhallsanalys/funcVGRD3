@@ -72,6 +72,7 @@ func_d3_karta_heatmap(
   animation_play_interval = 1500,
   width = 800,
   height = 900,
+  text_format = "plain",
   .rendera = FALSE
 )
 }
@@ -128,7 +129,9 @@ exporter.}
 \item{title_text_size}{Alias för \code{title_size} (bakåtkompatibilitet). Vinner om den
 anges.}
 
-\item{title_width}{Antal tecken innan rubriken radbryts.}
+\item{title_width}{Antal tecken innan rubriken radbryts, eller \code{"auto"}: rubriken,
+underrubriken och källan (\code{caption}) radbryts efter diagrammets bredd i webbläsaren.
+\verb{\\n} i texten ger en egen radbrytning.}
 
 \item{title_margin_top}{Marginal ovanför rubriken i punkter.}
 
@@ -251,6 +254,11 @@ används.}
 \item{width}{Kartans bredd i pixlar.}
 
 \item{height}{Kartans höjd i pixlar.}
+
+\item{text_format}{\code{"plain"} (standard) visar rubrikerna som de är skrivna. \code{"marquee"}
+tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+\verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
+\verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

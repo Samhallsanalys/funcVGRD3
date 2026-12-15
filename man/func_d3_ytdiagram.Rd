@@ -79,6 +79,7 @@ func_d3_ytdiagram(
   debug = FALSE,
   width = 1400,
   height = 800,
+  text_format = "plain",
   .rendera = FALSE
 )
 }
@@ -119,11 +120,14 @@ andel av summan vid x-värdet).}
 
 \item{title}{Huvudrubrik. \code{NULL} (standard) ger ingen rubrik.}
 
-\item{title_width}{Antal tecken innan rubriken radbryts.}
+\item{title_width}{Antal tecken innan rubriken radbryts, eller \code{"auto"}: rubriken,
+källan (\code{caption}) och axelrubrikerna radbryts efter diagrammets bredd i webbläsaren.
+\verb{\\n} i texten ger en egen radbrytning.}
 
 \item{subtitle}{Underrubrik. \code{NULL} (standard) ger ingen underrubrik.}
 
-\item{subtitle_width}{Antal tecken innan underrubriken radbryts.}
+\item{subtitle_width}{Antal tecken innan underrubriken radbryts, eller \code{"auto"} för
+radbrytning efter diagrammets bredd.}
 
 \item{caption}{Text längst ner, t.ex. källa och noter. \code{NULL} (standard) ger ingen
 text.}
@@ -284,6 +288,11 @@ beräknade specifikationen) i stället för diagrammet.}
 krymper för att få plats i fönstret.}
 
 \item{height}{Diagrammets höjd i pixlar.}
+
+\item{text_format}{\code{"plain"} (standard) visar rubrikerna som de är skrivna. \code{"marquee"}
+tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
+\verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
+\verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

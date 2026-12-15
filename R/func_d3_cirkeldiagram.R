@@ -31,9 +31,12 @@
 #' @param facet_title_wrap Radbryt panelrubrikerna efter så här många tecken; långa ord
 #'   avstavas. `NULL` (standard) ger ingen radbrytning.
 #' @param title Huvudrubrik. `NULL` (standard) ger ingen rubrik.
-#' @param title_width Antal tecken innan rubriken radbryts.
+#' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken
+#'   och källan (`caption`) radbryts efter diagrammets bredd i webbläsaren.
+#'   `\n` i texten ger en egen radbrytning.
 #' @param subtitle Underrubrik. `NULL` (standard) ger ingen underrubrik.
-#' @param subtitle_width Antal tecken innan underrubriken radbryts.
+#' @param subtitle_width Antal tecken innan underrubriken radbryts, eller `"auto"` för
+#'   radbrytning efter diagrammets bredd.
 #' @param caption Text längst ner, t.ex. källa och noter. `NULL` (standard) ger ingen
 #'   text.
 #' @param legend_title Förklaringens rubrik. `NULL` (standard) ger namnet på
@@ -148,6 +151,10 @@
 #'   fungerar.
 #' @param debug `TRUE` returnerar en lista med diagnostik (data, klassindelning och den
 #'   beräknade specifikationen) i stället för diagrammet.
+#' @param text_format `"plain"` (standard) visar rubrikerna som de är skrivna. `"marquee"`
+#'   tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+#'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
+#'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -263,6 +270,7 @@ func_d3_cirkeldiagram <- function(
   # === ADVANCED ===
   custom_theme = NULL,
   debug = FALSE,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 
@@ -421,9 +429,9 @@ func_d3_cirkeldiagram_bygg <- function(p) {
     text_scale = p$text_scale,   # för "Inga värden"-texten och mitttexten i JS
     empty = nrow(sum_df) == 0,
     width = p$width, height = p$height, font = func_d3_typsnitt(p$font),
-    text = list(title = func_d3_rader(p$title, p$title_width),
-                subtitle = func_d3_rader(p$subtitle, p$subtitle_width),
-                caption = func_d3_rader(p$caption),
+    text = list(title = func_d3_rader(p$title, p$title_width, p$text_format),
+                subtitle = func_d3_rader(p$subtitle, p$subtitle_width, p$text_format),
+                caption = func_d3_rader(p$caption, NULL, p$text_format),
                 title_size = func_d3_pt_till_px(p$title_size),
                 subtitle_size = func_d3_pt_till_px(p$subtitle_size),
                 caption_size = func_d3_pt_till_px(p$caption_size),

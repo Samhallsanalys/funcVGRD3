@@ -20,7 +20,8 @@ Sätter diagrammets texter: \code{title}, \code{subtitle}, \code{caption}, \code
 Lagret tar egentligen vilka parametrar som helst med fullständiga namn, precis som
 \code{\link[=d3_params]{d3_params()}}; namnet visar vad det är tänkt för. Alla diagramtyper har \code{title},
 \code{subtitle}, \code{caption} och \code{legend_title}; axeltitlarna finns i linje-, yt-, stapel-,
-hantel-, spridnings- och lådagram samt histogram.
+hantel-, spridnings- och lådagram samt histogram. \code{title_width = "auto"} radbryter
+texterna efter diagrammets bredd och \code{text_format = "marquee"} tolkar markdown i dem.
 }
 \examples{
 arbl <- data.frame(
@@ -41,6 +42,20 @@ if (interactive()) p1   # visas i RStudio:s Viewer
 # Ett senare d3_labs() byter en text, och NULL tar bort en
 p2 <- p1 + d3_labs(title = "Ny rubrik", subtitle = NULL)
 if (interactive()) p2
+
+# Rubriken radbryts efter diagrammets bredd, och de färgade orden ersätter förklaringen
+# (text_format = "marquee" kräver paketet marquee)
+if (requireNamespace("marquee", quietly = TRUE)) {
+  p3 <- linje +
+    d3_colors(colors = c("Västra Götaland" = "#AF4278", "Riket" = "#006298")) +
+    d3_legend(position = "none") +
+    d3_labs(title = paste("Arbetslösheten i {.#AF4278 **Västra Götaland**} har följt",
+                          "utvecklingen i {.#006298 **riket**} sedan 2015, men var lägre",
+                          "under pandemin"),
+            subtitle = "Andel av arbetskraften, *procent*",
+            title_width = "auto", subtitle_width = "auto", text_format = "marquee")
+  if (interactive()) p3
+}
 
 # Fungerar på samma sätt för kartor
 kommuner <- vg_kommuner

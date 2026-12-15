@@ -198,10 +198,173 @@
       .style("font-family", opt.font)
       .style("font-size", opt.size + "px")
       .style("font-weight", opt.weight || "normal");
+    if (lines.some(function (l) { return l.r; })) t.attr("xml:space", "preserve");
     lines.forEach(function (line, i) {
-      t.append("tspan").attr("x", opt.x).attr("y", opt.y + opt.size * 0.92 + i * lh).text(line);
+      vgrD3.richText(t.append("tspan").attr("x", opt.x).attr("y", opt.y + opt.size * 0.92 + i * lh), line, opt.size);
     });
     return lines.length * lh;
+  };
+
+  // ---------------------------------------------------------------------------
+  //  Rubriker: formatering (text_format = "marquee") och radbrytning efter bredden ("auto")
+  // ---------------------------------------------------------------------------
+  // En formaterad rad från R är {t: synlig text, r: bitar} (se func_d3_rubriker.R). Den görs om till ett
+  // String-objekt med bitarna i .r, så att join(), slug(), esc() och aria-label fungerar som för vanlig text.
+  function toRich(o) {
+    if (Array.isArray(o)) return o.map(toRich);
+    if (o && typeof o === "object" && typeof o.t === "string" && Array.isArray(o.r)) {
+      var s = new String(o.t);   // jshint ignore:line
+      s.r = o.r;
+      return s;
+    }
+    return o;
+  }
+  vgrD3.prepareText = function (spec) {
+    var T = spec.text;
+    if (T) Object.keys(T).forEach(function (k) { T[k] = toRich(T[k]); });
+    if (spec.free_caption) spec.free_caption.text = toRich(spec.free_caption.text);
+    Object.keys(spec.modes || {}).forEach(function (k) {   // kartornas underrubrik per läge och år
+      var sub = spec.modes[k] && spec.modes[k].subtitles;
+      if (sub) Object.keys(sub).forEach(function (y) { sub[y] = toRich(sub[y]); });
+    });
+  };
+
+  function runStyle(sel, b, size) {
+    if (b.f) sel.attr("fill", b.f);
+    if (b.w) sel.style("font-weight", b.w);
+    if (b.i) sel.style("font-style", "italic");
+    if (b.s) sel.style("font-size", b.s * size + "px");
+    if (b.m) sel.style("font-family", "monospace");
+    if (b.u || b.d) sel.style("text-decoration", (b.u ? "underline" : "") + (b.u && b.d ? " " : "") + (b.d ? "line-through" : ""));
+  }
+
+  // Skriver en rad i ett text- eller tspan-element: vanlig text, eller en tspan per formaterad bit
+  vgrD3.richText = function (sel, line, size) {
+    if (!line || !line.r) return sel.text(line);
+    var shift = 0;
+    line.r.forEach(function (b) {
+      var up = b.b ? -b.b * size : 0;   // nedsänkt/upphöjt: flytta, och tillbaka i nästa bit
+      var t = sel.append("tspan").text(b.t);
+      if (up !== shift) t.attr("dy", up - shift);
+      runStyle(t, b, size);
+      shift = up;
+    });
+    return sel;
+  };
+
+  function runWidth(svg, b, size, font) {
+    var t = svg.append("text").attr("x", -9999).attr("y", -9999).style("font-family", font).style("font-size", size + "px")
+      .text(b.t.replace(/ /g, "\u00a0"));
+    runStyle(t, b, size);
+    var w = t.node().getComputedTextLength();
+    t.remove();
+    return w || canvasTextWidth(b.t, size * (b.s || 1), font, b.w);   // dold sida, som i measureText
+  }
+  vgrD3.lineWidth = function (svg, line, size, font) {
+    return d3.sum(line.r || [{ t: String(line) }], function (b) { return runWidth(svg, b, size, font); });
+  };
+
+  // Delar en text vid "\n", med formateringen kvar
+  function splitLines(text) {
+    if (!text.r) return String(text).split("\n");
+    var ut = [[]];
+    text.r.forEach(function (b) {
+      b.t.split("\n").forEach(function (d, i) {
+        if (i) ut.push([]);
+        if (d) ut[ut.length - 1].push(Object.assign({}, b, { t: d }));
+      });
+    });
+    return ut.map(richLine);
+  }
+  function richLine(runs) {
+    var s = new String(runs.map(function (b) { return b.t; }).join(""));   // jshint ignore:line
+    s.r = runs;
+    return s;
+  }
+
+  // Radbryter så att varje rad ryms i maxW pixlar. Texten mäts i webbläsaren med rätt typsnitt, storlek
+  // och vikt. Ett ord kan bestå av bitar med olika format (CO2 med nedsänkt tvåa) och delas aldrig.
+  vgrD3.wrapLines = function (svg, lines, size, font, maxW) {
+    var ut = [];
+    lines.forEach(function (line) {
+      var plain = !line.r, ord = [], nytt = true;
+      (line.r || [{ t: String(line) }]).forEach(function (b, k) {
+        (b.t.match(/ +|[^ ]+/g) || []).forEach(function (d) {
+          var bit = { b: b, k: k, t: d, w: runWidth(svg, Object.assign({}, b, { t: d }), size, font) };
+          if (d.charAt(0) === " ") {
+            if (!ord.length) ord.push({ bitar: [], w: 0, mellan: [], mw: 0 });
+            var o = ord[ord.length - 1];
+            o.mellan.push(bit); o.mw += bit.w; nytt = true;
+          } else {
+            if (nytt || !ord.length) ord.push({ bitar: [], w: 0, mellan: [], mw: 0 });
+            var q = ord[ord.length - 1];
+            q.bitar.push(bit); q.w += bit.w; nytt = false;
+          }
+        });
+      });
+      if (!ord.length) { ut.push(line); return; }   // tom rad
+      var rad = [], w = 0;
+      function klar() {
+        var runs = [], fk = null;
+        rad.forEach(function (o, i) {
+          o.bitar.concat(i < rad.length - 1 ? o.mellan : []).forEach(function (bit) {
+            if (bit.k === fk) runs[runs.length - 1].t += bit.t;
+            else { runs.push(Object.assign({}, bit.b, { t: bit.t })); fk = bit.k; }
+          });
+        });
+        ut.push(plain ? runs.map(function (b) { return b.t; }).join("") : richLine(runs));
+      }
+      ord.forEach(function (o) {
+        if (rad.length && w + o.w > maxW) { klar(); rad = []; w = 0; }
+        rad.push(o); w += o.w + o.mw;
+      });
+      klar();
+    });
+    return ut;
+  };
+
+  // Rubrik, underrubrik och källa med title_width/subtitle_width = "auto". Anropas när ritytan (box) är känd,
+  // före rubrikerna. Utgår från de obrutna texterna, så att en omritning i en ny bredd blir rätt.
+  vgrD3.autoWrap = function (svg, spec, box) {
+    var T = spec.text, A = T.auto, maxW = box.x1 - box.x0;
+    if (!A) return;
+    var hela = spec.__hela = spec.__hela || { title: T.title, subtitle: T.subtitle, caption: T.caption };
+    ["title", "subtitle", "caption"].forEach(function (n) {
+      if (A[n] && hela[n]) T[n] = vgrD3.wrapLines(svg, hela[n], T[n + "_size"], spec.font, maxW);
+    });
+    if (A.subtitle) Object.keys(spec.modes || {}).forEach(function (k) {
+      var m = spec.modes[k];
+      if (!m || !m.subtitles) return;
+      m.__hela = m.__hela || Object.assign({}, m.subtitles);
+      Object.keys(m.__hela).forEach(function (y) {
+        m.subtitles[y] = vgrD3.wrapLines(svg, m.__hela[y], T.subtitle_size, spec.font, maxW);
+      });
+    });
+  };
+
+  // Källan högerställs mot panelen (right). Radbruten efter hela bredden får den inte alltid plats där när
+  // förklaringen ligger till höger, och flyttas då åt höger så långt det behövs
+  vgrD3.captionX = function (svg, spec, box, right) {
+    var T = spec.text;
+    if (!T.auto || !T.auto.caption) return right;
+    var w = d3.max(T.caption, function (l) { return vgrD3.lineWidth(svg, l, T.caption_size, spec.font); }) || 0;
+    return Math.min(box.x1, Math.max(right, box.x0 + w));
+  };
+
+  // Axelrubrikens text, på en eller flera rader. axel = "x" (under panelen, raderna växer uppåt) eller
+  // "y" (till vänster, raderna växer åt höger). Returnerar den extra plats raderna utöver den första tar.
+  vgrD3.axisTitle = function (sel, text, spec, area, size, axel) {
+    var T = spec.text, auto = T.auto && T.auto.axis && !(axel === "x" && T.x_axis_title_angle);
+    if (!auto && !text.r) { sel.text(text); return 0; }
+    var svg = d3.select(sel.node().ownerSVGElement), lh = size * 1.15;
+    var lines = splitLines(text);
+    if (auto) lines = vgrD3.wrapLines(svg, lines, size, spec.font, axel === "x" ? area.x1 - area.x0 : area.y1 - area.y0);
+    sel.attr("xml:space", "preserve");
+    var extra = (lines.length - 1) * lh;
+    lines.forEach(function (line, i) {
+      vgrD3.richText(sel.append("tspan").attr("x", 0).attr("y", i * lh - (axel === "x" ? extra : 0)), line, size);
+    });
+    return extra;
   };
 
   // ---------------------------------------------------------------------------
@@ -524,6 +687,7 @@
       return;
     }
     var spec = JSON.parse(document.getElementById(id + "-spec").textContent);
+    vgrD3.prepareText(spec);
     var fn = vgrD3.renderers[spec.typ];
     if (!fn) { el.textContent = "vgr_D3: okänd diagramtyp '" + spec.typ + "'"; return; }
     el.setAttribute("data-rendered", "1");

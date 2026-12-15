@@ -137,6 +137,7 @@ func_d3_karta(
   resize_min = c(300, 250),
   resize_max = NULL,
   resize_keep_scale = TRUE,
+  text_format = "plain",
   .rendera = FALSE
 )
 }
@@ -188,7 +189,9 @@ förklaring, panelrubriker och etiketter). 1 = storlekarna som de är angivna, t
 \item{title_text_size}{Alias för \code{title_size} (bakåtkompatibilitet). Vinner om den
 anges.}
 
-\item{title_width}{Antal tecken innan rubriken radbryts.}
+\item{title_width}{Antal tecken innan rubriken radbryts, eller \code{"auto"}: rubriken,
+underrubriken och källan (\code{caption}) radbryts efter diagrammets bredd i webbläsaren.
+\verb{\\n} i texten ger en egen radbrytning.}
 
 \item{title_margin_top}{Marginal ovanför rubriken i punkter.}
 
@@ -567,6 +570,11 @@ till ny storlek: rutan visar då ett annat utsnitt av kartan, med övre vänstra
 En större ruta visar mer runt kartan, en mindre visar en del av den, och man kan panorera
 för att se resten. \code{FALSE} ritar om kartan så att den fyller den nya storleken (som i
 version 0.9.0). Gäller bara med \code{interactive_resize = TRUE}.}
+
+\item{text_format}{\code{"plain"} (standard) visar rubrikerna som de är skrivna. \code{"marquee"}
+tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+\verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
+\verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

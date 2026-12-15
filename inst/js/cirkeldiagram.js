@@ -67,6 +67,7 @@
     // -------------------------------------------------------------------------
     svg.append("rect").attr("width", W).attr("height", H).attr("fill", "#ffffff");
     var box = { x0: pt(10), y0: pt(15), x1: W - pt(10), y1: H - pt(10) };
+    vgrD3.autoWrap(svg, spec, box);
     var headerH = 0;
     var th = vgrD3.textBlock(svg, T.title, { x: box.x0, y: box.y0, size: T.title_size, font: font, anchor: "start", lineHeight: 1.1 });
     headerH += th + (th ? pt(5) : 0);

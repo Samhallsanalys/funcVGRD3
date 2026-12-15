@@ -29,7 +29,8 @@ Depends: R (>= 4.1.0)
 Imports: cli, dplyr, ggplot2, grDevices, htmltools, jsonlite, rlang,
         scales, sf, stats, stringr, tidyr, tools, utils, viridis,
         viridisLite
-Suggests: chromote, knitr, rmarkdown, systemfonts, webshot2
+Suggests: chromote, knitr, marquee (>= 1.2.0),
+        rmarkdown, systemfonts, webshot2
 VignetteBuilder: knitr
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.1

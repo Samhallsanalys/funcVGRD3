@@ -404,7 +404,8 @@ d3_facet      <- function(...) func_d3_prefixa(list(...), "facet_")             
 #' Lagret tar egentligen vilka parametrar som helst med fullständiga namn, precis som
 #' [d3_params()]; namnet visar vad det är tänkt för. Alla diagramtyper har `title`,
 #' `subtitle`, `caption` och `legend_title`; axeltitlarna finns i linje-, yt-, stapel-,
-#' hantel-, spridnings- och lådagram samt histogram.
+#' hantel-, spridnings- och lådagram samt histogram. `title_width = "auto"` radbryter
+#' texterna efter diagrammets bredd och `text_format = "marquee"` tolkar markdown i dem.
 #'
 #' @param ... Texter med diagramfunktionens fullständiga parameternamn, t.ex. `title =
 #'   "Arbetslöshet"`. Alla måste vara namngivna.

@@ -39,9 +39,12 @@
 #' @param facet_title_wrap Radbryt panelrubrikerna efter så här många tecken; långa ord
 #'   avstavas. `NULL` (standard) ger ingen radbrytning.
 #' @param title Huvudrubrik. `NULL` (standard) ger ingen rubrik.
-#' @param title_width Antal tecken innan rubriken radbryts.
+#' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken,
+#'   källan (`caption`) och axelrubrikerna radbryts efter diagrammets bredd i webbläsaren.
+#'   `\n` i texten ger en egen radbrytning.
 #' @param subtitle Underrubrik. `NULL` (standard) ger ingen underrubrik.
-#' @param subtitle_width Antal tecken innan underrubriken radbryts.
+#' @param subtitle_width Antal tecken innan underrubriken radbryts, eller `"auto"` för
+#'   radbrytning efter diagrammets bredd.
 #' @param caption Text längst ner, t.ex. källa och noter. `NULL` (standard) ger ingen
 #'   text.
 #' @param caption_x x-koordinat för en fritt placerad `caption`, i diagrammets enheter
@@ -233,6 +236,10 @@
 #'   returnerar text, t.ex. `function(x) paste(x, "år")`. `NULL` (standard) ger
 #'   `as.character()` av x-värdet.
 #' @param legend_reverse `TRUE` visar förklaringen i omvänd ordning.
+#' @param text_format `"plain"` (standard) visar rubrikerna som de är skrivna. `"marquee"`
+#'   tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
+#'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
+#'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -421,6 +428,7 @@ func_d3_linjediagram <- function(
   # === D3: TOOLTIP AND LEGEND ===
   tooltip_x_format = NULL,
   legend_reverse = FALSE,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 
@@ -731,19 +739,20 @@ func_d3_linjediagram_bygg <- function(p) {
     typ = "linjediagram", js_fil = "linjediagram",
     empty = nrow(df_work) == 0,
     width = p$width, height = p$height, font = func_d3_typsnitt(p$font),
-    text = list(title = func_d3_rader(p$title, p$title_width),
-                subtitle = func_d3_rader(p$subtitle, p$subtitle_width),
-                caption = if (!is.null(p$caption_x) && !is.null(p$caption_y)) list() else func_d3_rader(p$caption),
+    text = list(title = func_d3_rader(p$title, p$title_width, p$text_format),
+                subtitle = func_d3_rader(p$subtitle, p$subtitle_width, p$text_format),
+                caption = if (!is.null(p$caption_x) && !is.null(p$caption_y)) list() else func_d3_rader(p$caption, NULL, p$text_format),
                 title_size = func_d3_pt_till_px(p$title_size),
                 subtitle_size = func_d3_pt_till_px(p$subtitle_size),
                 caption_size = func_d3_pt_till_px(p$caption_size),
-                x_axis_title = p$x_axis_title, y_axis_title = p$y_axis_title,
+                x_axis_title = func_d3_enkeltext(p$x_axis_title, p$text_format),
+                y_axis_title = func_d3_enkeltext(p$y_axis_title, p$text_format),
                 axis_title_size = func_d3_pt_till_px(11 * p$text_scale),
                 x_axis_text_size = func_d3_pt_till_px(p$x_axis_text_size),
                 y_axis_text_size = func_d3_pt_till_px(p$y_axis_text_size),
                 facet_title_size = func_d3_pt_till_px(p$facet_title_size)),
     free_caption = if (!is.null(p$caption) && !is.null(p$caption_x) && !is.null(p$caption_y))
-      list(text = p$caption, x = enc_x(p$caption_x), y = p$caption_y, hjust = p$caption_hjust, vjust = p$caption_vjust) else NULL,
+      list(text = func_d3_enkeltext(p$caption, p$text_format), x = enc_x(p$caption_x), y = p$caption_y, hjust = p$caption_hjust, vjust = p$caption_vjust) else NULL,
     x = list(type = x_typ, domain = x_domain, ticks = as.list(x_ticks), tick_labels = as.list(x_tick_labels),
              levels = as.list(x_levels), angle = x_angle, date_format = p$x_date_labels,
              number_format = p$x_number_format, n_breaks = x_axis_n_breaks %||% 5, clip_off = p$x_axis_clip_off),

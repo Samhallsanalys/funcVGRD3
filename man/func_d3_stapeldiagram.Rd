@@ -134,6 +134,7 @@ func_d3_stapeldiagram(
   grid_minor_width = 0.25,
   tooltip_x_format = NULL,
   legend_reverse = FALSE,
+  text_format = "plain",
   .rendera = FALSE
 )
 
@@ -266,6 +267,7 @@ func_d3_barchart(
   grid_minor_width = 0.25,
   tooltip_x_format = NULL,
   legend_reverse = FALSE,
+  text_format = "plain",
   .rendera = FALSE
 )
 }
@@ -305,11 +307,14 @@ avstavas. \code{NULL} (standard) ger ingen radbrytning.}
 
 \item{title}{Huvudrubrik. \code{NULL} (standard) ger ingen rubrik.}
 
-\item{title_width}{Antal tecken innan rubriken radbryts.}
+\item{title_width}{Antal tecken innan rubriken radbryts, eller \code{"auto"}: rubriken,
+källan (\code{caption}) och axelrubrikerna radbryts efter diagrammets bredd i webbläsaren.
+\verb{\\n} i texten ger en egen radbrytning.}
 
 \item{subtitle}{Underrubrik. \code{NULL} (standard) ger ingen underrubrik.}
 
-\item{subtitle_width}{Antal tecken innan underrubriken radbryts.}
+\item{subtitle_width}{Antal tecken innan underrubriken radbryts, eller \code{"auto"} för
+radbrytning efter diagrammets bredd.}
 
 \item{caption}{Text längst ner, t.ex. källa och noter. \code{NULL} (standard) ger ingen
 text.}
@@ -653,6 +658,11 @@ returnerar text, t.ex. \code{function(x) paste(x, "år")}. \code{NULL} (standard
 \item{legend_reverse}{\code{TRUE} visar förklaringen i omvänd ordning. Staplade staplar
 staplas i omvänd gruppordning (den första gruppen längst ut), så med \code{TRUE} står
 grupperna i förklaringen i samma ordning som de läses i en liggande stapel.}
+
+\item{text_format}{\code{"plain"} (standard) visar rubrikerna som de är skrivna. \code{"marquee"}
+tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
+\verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
+\verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

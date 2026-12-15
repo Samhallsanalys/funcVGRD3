@@ -80,6 +80,7 @@ func_d3_cirkeldiagram(
   height = 700,
   custom_theme = NULL,
   debug = FALSE,
+  text_format = "plain",
   .rendera = FALSE
 )
 }
@@ -106,11 +107,14 @@ avstavas. \code{NULL} (standard) ger ingen radbrytning.}
 
 \item{title}{Huvudrubrik. \code{NULL} (standard) ger ingen rubrik.}
 
-\item{title_width}{Antal tecken innan rubriken radbryts.}
+\item{title_width}{Antal tecken innan rubriken radbryts, eller \code{"auto"}: rubriken
+och källan (\code{caption}) radbryts efter diagrammets bredd i webbläsaren.
+\verb{\\n} i texten ger en egen radbrytning.}
 
 \item{subtitle}{Underrubrik. \code{NULL} (standard) ger ingen underrubrik.}
 
-\item{subtitle_width}{Antal tecken innan underrubriken radbryts.}
+\item{subtitle_width}{Antal tecken innan underrubriken radbryts, eller \code{"auto"} för
+radbrytning efter diagrammets bredd.}
 
 \item{caption}{Text längst ner, t.ex. källa och noter. \code{NULL} (standard) ger ingen
 text.}
@@ -288,6 +292,11 @@ fungerar.}
 
 \item{debug}{\code{TRUE} returnerar en lista med diagnostik (data, klassindelning och den
 beräknade specifikationen) i stället för diagrammet.}
+
+\item{text_format}{\code{"plain"} (standard) visar rubrikerna som de är skrivna. \code{"marquee"}
+tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+\verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
+\verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

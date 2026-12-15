@@ -166,6 +166,7 @@ func_d3_ytdiagram <- function(
   debug = FALSE,
   width = 1400,
   height = 800,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 

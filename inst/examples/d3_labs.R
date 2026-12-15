@@ -17,6 +17,20 @@ if (interactive()) p1   # visas i RStudio:s Viewer
 p2 <- p1 + d3_labs(title = "Ny rubrik", subtitle = NULL)
 if (interactive()) p2
 
+# Rubriken radbryts efter diagrammets bredd, och de färgade orden ersätter förklaringen
+# (text_format = "marquee" kräver paketet marquee)
+if (requireNamespace("marquee", quietly = TRUE)) {
+  p3 <- linje +
+    d3_colors(colors = c("Västra Götaland" = "#AF4278", "Riket" = "#006298")) +
+    d3_legend(position = "none") +
+    d3_labs(title = paste("Arbetslösheten i {.#AF4278 **Västra Götaland**} har följt",
+                          "utvecklingen i {.#006298 **riket**} sedan 2015, men var lägre",
+                          "under pandemin"),
+            subtitle = "Andel av arbetskraften, *procent*",
+            title_width = "auto", subtitle_width = "auto", text_format = "marquee")
+  if (interactive()) p3
+}
+
 # Fungerar på samma sätt för kartor
 kommuner <- vg_kommuner
 kommuner$andel <- round(3 + (as.integer(kommuner$kommunkod) %% 89) / 10, 1)

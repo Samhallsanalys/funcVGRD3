@@ -155,7 +155,14 @@ func_d3_spec <- function(x) {
   giltiga <- func_d3_giltiga(x$typ)
   params  <- func_d3_anpassa_namn(x$params, giltiga)
   func_d3_kontrollera_namn(params, giltiga, x$typ)
-  do.call(func_d3_typ_funktion(x$typ), c(params, list(.rendera = TRUE)))
+  fn  <- func_d3_typ_funktion(x$typ)
+  val <- function(n) if (n %in% names(params)) params[[n]] else eval(formals(fn)[[n]], environment(fn))
+  func_d3_kontrollera_rubriker(val)
+  spec <- do.call(fn, c(params, list(.rendera = TRUE)))
+  # Texter som webbläsaren radbryter (title_width/subtitle_width = "auto")
+  auto <- func_d3_rubrikauto(val, "subtitle_width" %in% giltiga)
+  if (!is.null(auto) && !is.null(spec$text)) spec$text$auto <- auto
+  spec
 }
 
 # geo_utskrivna: miljö med kontrollsummorna för de geometriblock som redan finns på sidan (se
@@ -311,14 +318,6 @@ func_d3_typsnitt <- function(font) {
     return("sans-serif")
   }
   paste0("'", font, "', sans-serif")
-}
-
-# Radbryter text som func_graf_* gör (str_wrap) och delar upp i rader för SVG
-func_d3_rader <- function(text, bredd = NULL) {
-  if (is.null(text) || length(text) == 0 || all(is.na(text)) || identical(text, "")) return(list())
-  text <- paste(text, collapse = "\n")
-  rader <- if (!is.null(bredd)) stringr::str_wrap(text, width = bredd) else text
-  as.list(strsplit(rader, "\n", fixed = TRUE)[[1]])
 }
 
 # Radbryter varje rad i en text för sig (str_wrap slår annars ihop raderna): "\n" ger alltid en ny rad,

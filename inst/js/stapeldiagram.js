@@ -364,6 +364,7 @@
     var mT = hasFacets ? 15 : 10, mR = hasFacets ? 15 : 10, mL = hasFacets ? 15 : 10;
     var mB = (X.angle > 0 ? 25 : 10) + (hasFacets ? 5 : 0);
     var box = { x0: pt(mL), y0: pt(mT), x1: W - pt(mR), y1: H - pt(mB) };
+    vgrD3.autoWrap(svg, spec, box);
     var headerH = 0;
     var th = vgrD3.textBlock(svg, T.title, { x: box.x0, y: box.y0, size: T.title_size, font: font, anchor: "start", lineHeight: 1.1 });
     headerH += th + (th ? pt(5) : 0);
@@ -500,16 +501,16 @@
       var bottomSize = HOR ? T.y_axis_title_size : T.x_axis_title_size;
       var leftSize = HOR ? T.x_axis_title_size : T.y_axis_title_size;
       if (bottomTitle) {
-        dynG.append("text").attr("text-anchor", "middle")
+        var xTitel = dynG.append("text").attr("text-anchor", "middle")
           .attr("transform", "translate(" + ((area.x0 + area.x1) / 2) + "," + (area.y1 - bottomSize * 0.3) + ") rotate(" + (-T.x_axis_title_angle) + ")")
-          .style("font-size", bottomSize + "px").style("font-family", font).text(bottomTitle);
-        area.y1 -= bottomSize * 1.6;
+          .style("font-size", bottomSize + "px").style("font-family", font);
+        area.y1 -= bottomSize * 1.6 + vgrD3.axisTitle(xTitel, bottomTitle, spec, area, bottomSize, "x");
       }
       if (leftTitle) {
-        dynG.append("text").attr("text-anchor", "middle")
+        var yTitel = dynG.append("text").attr("text-anchor", "middle")
           .attr("transform", "translate(" + (area.x0 + leftSize * 0.9) + "," + ((area.y0 + area.y1) / 2) + ") rotate(-90)")
-          .style("font-size", leftSize + "px").style("font-family", font).text(leftTitle);
-        area.x0 += leftSize * 1.6;
+          .style("font-size", leftSize + "px").style("font-family", font);
+        area.x0 += leftSize * 1.6 + vgrD3.axisTitle(yTitel, leftTitle, spec, area, leftSize, "y");
       }
 
       // Panelrutnät
@@ -821,7 +822,7 @@
         }
       });
 
-      if (capH) vgrD3.textBlock(dynG, T.caption, { x: panelRight, y: box.y1 - capH, size: T.caption_size, font: font, anchor: "end" });
+      if (capH) vgrD3.textBlock(dynG, T.caption, { x: vgrD3.captionX(svg, spec, box, panelRight), y: box.y1 - capH, size: T.caption_size, font: font, anchor: "end" });
       refreshControls();
       state.first = false;
     }

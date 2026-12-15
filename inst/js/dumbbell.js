@@ -110,6 +110,7 @@
     svg.append("rect").attr("width", W).attr("height", H).attr("fill", "#ffffff");
     var m = pt(5.5);
     var box = { x0: m, y0: m, x1: W - m, y1: H - m };
+    vgrD3.autoWrap(svg, spec, box);
     var headerH = 0;
     var th = vgrD3.textBlock(svg, T.title, { x: box.x0, y: box.y0, size: T.title_size, font: font, anchor: "start", lineHeight: 1.1 });
     headerH += th + (th ? pt(5) : 0);
@@ -192,16 +193,16 @@
       var area = { x0: box.x0, y0: box.y0 + headerH, x1: box.x1, y1: box.y1 - (capH ? capH + pt(5.5) : 0) };
       drawLegend(area);
       if (T.x_axis_title) {
-        dynG.append("text").attr("text-anchor", "middle")
+        var xTitel = dynG.append("text").attr("text-anchor", "middle")
           .attr("transform", "translate(" + ((area.x0 + area.x1) / 2) + "," + (area.y1 - T.axis_title_size * 0.3) + ") rotate(" + (-T.x_axis_title_angle) + ")")
-          .style("font-size", T.axis_title_size + "px").style("font-family", font).text(T.x_axis_title);
-        area.y1 -= T.axis_title_size * 1.6;
+          .style("font-size", T.axis_title_size + "px").style("font-family", font);
+        area.y1 -= T.axis_title_size * 1.6 + vgrD3.axisTitle(xTitel, T.x_axis_title, spec, area, T.axis_title_size, "x");
       }
       if (T.y_axis_title) {
-        dynG.append("text").attr("text-anchor", "middle")
+        var yTitel = dynG.append("text").attr("text-anchor", "middle")
           .attr("transform", "translate(" + (area.x0 + T.axis_title_size * 0.9) + "," + ((area.y0 + area.y1) / 2) + ") rotate(-90)")
-          .style("font-size", T.axis_title_size + "px").style("font-family", font).text(T.y_axis_title);
-        area.x0 += T.axis_title_size * 1.6;
+          .style("font-size", T.axis_title_size + "px").style("font-family", font);
+        area.x0 += T.axis_title_size * 1.6 + vgrD3.axisTitle(yTitel, T.y_axis_title, spec, area, T.axis_title_size, "y");
       }
 
       // Kategorier per panel: fria kategorier om liggande och facet_same_y_scale = FALSE
@@ -637,7 +638,7 @@
         }
       });
 
-      if (capH) vgrD3.textBlock(dynG, T.caption, { x: panelRight, y: box.y1 - capH, size: T.caption_size, font: font, anchor: "end" });
+      if (capH) vgrD3.textBlock(dynG, T.caption, { x: vgrD3.captionX(svg, spec, box, panelRight), y: box.y1 - capH, size: T.caption_size, font: font, anchor: "end" });
       state.first = false;
     }
 

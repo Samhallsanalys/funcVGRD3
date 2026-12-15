@@ -62,7 +62,9 @@
 #' @param title_size Rubrikens teckenstorlek i punkter.
 #' @param title_text_size Alias för `title_size` (bakåtkompatibilitet). Vinner om den
 #'   anges.
-#' @param title_width Antal tecken innan rubriken radbryts.
+#' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken,
+#'   underrubriken och källan (`caption`) radbryts efter diagrammets bredd i webbläsaren.
+#'   `\n` i texten ger en egen radbrytning.
 #' @param title_margin_top Marginal ovanför rubriken i punkter.
 #' @param title_position Rubrikens placering: `"plot"` (hela bredden) eller `"panel"`
 #'   (över kartan).
@@ -326,6 +328,10 @@
 #'   En större ruta visar mer runt kartan, en mindre visar en del av den, och man kan panorera
 #'   för att se resten. `FALSE` ritar om kartan så att den fyller den nya storleken (som i
 #'   version 0.9.0). Gäller bara med `interactive_resize = TRUE`.
+#' @param text_format `"plain"` (standard) visar rubrikerna som de är skrivna. `"marquee"`
+#'   tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+#'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
+#'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -551,6 +557,7 @@ func_d3_karta <- function(
   resize_min = c(300, 250),
   resize_max = NULL,
   resize_keep_scale = TRUE,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 
@@ -938,7 +945,7 @@ func_d3_karta_bygg <- function(p, standardlage = "niva") {
       # Värdena hämtas ur spec$level_values; gruppernas klasser går inte att räkna fram ur
       # värdena och skickas därför
       classes      = per_ar(df_data, ar_av_rad, ".klass_niva", ar),
-      subtitles    = stats::setNames(lapply(ar, function(a) func_d3_rader(p$subtitle)), ar),
+      subtitles    = stats::setNames(lapply(ar, function(a) func_d3_rader(p$subtitle, NULL, p$text_format)), ar),
       legend_title = leg_titel,
       class_row_label = leg_titel,           # tooltipens "Klass"-rad heter som gruppkolumnen/legendtiteln
       value_label  = p$tooltip_value_label %||% p$df_value %||% "",
@@ -963,7 +970,7 @@ func_d3_karta_bygg <- function(p, standardlage = "niva") {
       # klassgränserna, med samma regel som func_d3_karta_klass()
       breaks       = as.list(brp$breaks[is.finite(brp$breaks)]),
       class_decimals = brp$decimals,   # värdet avrundas till etiketternas decimaler innan det klassas
-      subtitles    = stats::setNames(lapply(ar, function(a) func_d3_rader(p$subtitle)), ar),
+      subtitles    = stats::setNames(lapply(ar, function(a) func_d3_rader(p$subtitle, NULL, p$text_format)), ar),
       legend_title = leg_titel,
       value_label  = p$tooltip_value_label %||% leg_titel %||% p$df_value,
       unit         = p$tooltip_unit %||% "",
@@ -1030,7 +1037,7 @@ func_d3_karta_bygg <- function(p, standardlage = "niva") {
       percentage   = isTRUE(p$percentage_growth),
       from_year    = forsta,
       subtitles    = stats::setNames(lapply(ar_for, function(a) {
-        func_d3_rader(paste0(if (!is.null(p$subtitle)) paste0(p$subtitle, " "), forsta, "-", a), p$title_width)
+        func_d3_rader(paste0(if (!is.null(p$subtitle)) paste0(p$subtitle, " "), forsta, "-", a), p$title_width, p$text_format)
       }), ar_for),
       legend_title = leg_titel,
       value_label  = p$tooltip_value_label %||% (if (p$percentage_growth) "Förändring (%)" else "Förändring"),
@@ -1134,12 +1141,12 @@ func_d3_karta_bygg <- function(p, standardlage = "niva") {
     width = p$width, height = p$height, font = func_d3_typsnitt(p$font),
     margin = list(t = func_d3_pt_till_px(p$margin_top), r = func_d3_pt_till_px(p$margin_right),
                   b = func_d3_pt_till_px(p$margin_bottom), l = func_d3_pt_till_px(p$margin_left)),
-    text = list(title = func_d3_rader(p$title, p$title_width),
+    text = list(title = func_d3_rader(p$title, p$title_width, p$text_format),
                 title_size = func_d3_pt_till_px(p$title_size),
                 title_margin_top = func_d3_pt_till_px(p$title_margin_top),
                 title_position = p$title_position,
                 subtitle_size = func_d3_pt_till_px(p$subtitle_text_size),
-                caption = func_d3_rader(p$caption),
+                caption = func_d3_rader(p$caption, NULL, p$text_format),
                 caption_size = func_d3_pt_till_px(p$caption_size)),
     # Kompakt kodning (packas upp av karta.js): områdenas id och namn en gång, värden som
     # vektorer i samma ordning, geometrin som deltakodade heltal

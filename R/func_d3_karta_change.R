@@ -51,7 +51,9 @@
 #' @param title_size Rubrikens teckenstorlek i punkter.
 #' @param title_text_size Alias för `title_size` (bakåtkompatibilitet). Vinner om den
 #'   anges.
-#' @param title_width Antal tecken innan rubriken radbryts.
+#' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken,
+#'   underrubriken och källan (`caption`) radbryts efter diagrammets bredd i webbläsaren.
+#'   `\n` i texten ger en egen radbrytning.
 #' @param title_margin_top Marginal ovanför rubriken i punkter.
 #' @param title_position Rubrikens placering: `"plot"` (hela bredden) eller `"panel"`
 #'   (över kartan).
@@ -271,6 +273,10 @@
 #'   En större ruta visar mer runt kartan, en mindre visar en del av den, och man kan panorera
 #'   för att se resten. `FALSE` ritar om kartan så att den fyller den nya storleken (som i
 #'   version 0.9.0). Gäller bara med `interactive_resize = TRUE`.
+#' @param text_format `"plain"` (standard) visar rubrikerna som de är skrivna. `"marquee"`
+#'   tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+#'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
+#'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -457,6 +463,7 @@ func_d3_karta_change <- function(
   resize_min = c(300, 250),
   resize_max = NULL,
   resize_keep_scale = TRUE,
+  text_format = "plain",
   .rendera = FALSE
 
 ) {

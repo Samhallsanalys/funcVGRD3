@@ -198,6 +198,7 @@
 
       var m = { t: pt(hasFacets && F.wrapped ? 20 : 15), r: pt(10), b: pt(10), l: pt(10) };
       var box = { x0: m.l, y0: m.t, x1: W - m.r, y1: H - m.b };
+      vgrD3.autoWrap(svg, spec, box);
       var y = box.y0;
       var th = vgrD3.textBlock(svg, T.title, { x: box.x0, y: y, size: T.title_size, font: font, anchor: "start", lineHeight: 1.1 });
       y += th + (th ? pt(5) : 0);
@@ -210,21 +211,21 @@
       var area = { x0: box.x0, y0: y, x1: box.x1, y1: bottom };
       drawLegend(area);
       if (T.x_axis_title) {
-        svg.append("text").attr("text-anchor", "middle")
+        var xTitel = svg.append("text").attr("text-anchor", "middle")
           .attr("transform", "translate(" + ((area.x0 + area.x1) / 2) + "," + (area.y1 - T.axis_title_size * 0.25) + ")")
-          .style("font-size", T.axis_title_size + "px").style("font-family", font).text(T.x_axis_title);
-        area.y1 -= T.axis_title_size * 1.5;
+          .style("font-size", T.axis_title_size + "px").style("font-family", font);
+        area.y1 -= T.axis_title_size * 1.5 + vgrD3.axisTitle(xTitel, T.x_axis_title, spec, area, T.axis_title_size, "x");
       }
       // y-axelns titel följer läget när det har växlats (annars den angivna titeln)
       var ytitle = state.ymode === B.y ? T.y_axis_title : (state.ymode === "count" ? "Antal" : state.ymode === "percent" ? "Andel" : "Täthet");
       if (ytitle) {
-        svg.append("text").attr("text-anchor", "middle")
+        var yTitel = svg.append("text").attr("text-anchor", "middle")
           .attr("transform", "translate(" + (area.x0 + T.axis_title_size * 0.9) + "," + ((area.y0 + area.y1) / 2) + ") rotate(-90)")
-          .style("font-size", T.axis_title_size + "px").style("font-family", font).text(ytitle);
-        area.x0 += T.axis_title_size * 1.6;
+          .style("font-size", T.axis_title_size + "px").style("font-family", font);
+        area.x0 += T.axis_title_size * 1.6 + vgrD3.axisTitle(yTitel, ytitle, spec, area, T.axis_title_size, "y");
       }
       var panelRight = layoutPanels(area, animateFrom);
-      if (ch) vgrD3.textBlock(svg, T.caption, { x: panelRight, y: box.y1 - ch, size: T.caption_size, font: font, anchor: "end" });
+      if (ch) vgrD3.textBlock(svg, T.caption, { x: vgrD3.captionX(svg, spec, box, panelRight), y: box.y1 - ch, size: T.caption_size, font: font, anchor: "end" });
       refreshControls();
       state.first = false;
     }

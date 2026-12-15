@@ -52,7 +52,9 @@
 #' @param title_size Rubrikens teckenstorlek i punkter.
 #' @param title_text_size Alias för `title_size` (bakåtkompatibilitet). Vinner om den
 #'   anges.
-#' @param title_width Antal tecken innan rubriken radbryts.
+#' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken,
+#'   underrubriken och källan (`caption`) radbryts efter diagrammets bredd i webbläsaren.
+#'   `\n` i texten ger en egen radbrytning.
 #' @param title_margin_top Marginal ovanför rubriken i punkter.
 #' @param title_position Rubrikens placering: `"plot"` (hela bredden) eller `"panel"`
 #'   (över kartan).
@@ -129,6 +131,10 @@
 #'   används.
 #' @param width Kartans bredd i pixlar.
 #' @param height Kartans höjd i pixlar.
+#' @param text_format `"plain"` (standard) visar rubrikerna som de är skrivna. `"marquee"`
+#'   tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
+#'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
+#'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -249,6 +255,7 @@ func_d3_karta_heatmap <- function(
   # === D3: SIZE ===
   width = 800,
   height = 900,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 
@@ -457,8 +464,8 @@ func_d3_karta_heatmap_bygg <- function(p) {
     width = p$width, height = p$height, font = func_d3_typsnitt(p$font),
     margin = list(t = func_d3_pt_till_px(p$margin_top), r = func_d3_pt_till_px(p$margin_right),
                   b = func_d3_pt_till_px(p$margin_bottom), l = func_d3_pt_till_px(p$margin_left)),
-    text = list(title = func_d3_rader(p$title, p$title_width), subtitle = func_d3_rader(p$subtitle),
-                caption = func_d3_rader(p$caption),
+    text = list(title = func_d3_rader(p$title, p$title_width, p$text_format), subtitle = func_d3_rader(p$subtitle, NULL, p$text_format),
+                caption = func_d3_rader(p$caption, NULL, p$text_format),
                 title_size = func_d3_pt_till_px(p$title_size), title_margin_top = func_d3_pt_till_px(p$title_margin_top),
                 title_position = p$title_position,
                 subtitle_size = func_d3_pt_till_px(p$subtitle_text_size),

@@ -59,6 +59,7 @@ remotes::install_local("sökväg/till/funcVGRD3", dependencies = TRUE, build_vig
 |---|---|
 | `webshot2` | Spara som PNG med `func_d3_spara()` |
 | `chromote` | Spara som SVG med `func_d3_spara()` |
+| `marquee` | Formatering i rubriker med `text_format = "marquee"` |
 | `systemfonts` | Kontrollera att typsnittet (`font`) finns på datorn |
 | `knitr`, `rmarkdown` | Diagram i R Markdown/Quarto och vignetten |
 
@@ -155,6 +156,16 @@ Samma historik finns i NEWS.md och visas i R med `news(package = "funcVGRD3")`.
 
 #### Nytt
 
+* Rubriker som radbryts efter diagrammets bredd: `title_width = "auto"` i alla diagram, och
+  `subtitle_width = "auto"` där argumentet finns. Texten mäts i webbläsaren, så raderna stämmer
+  med typsnittet som används, och en karta som ritas om i en ny bredd (t.ex. i mobilen) bryter
+  om rubriken. `title_width = "auto"` gäller även källan (`caption`) och axelrubrikerna, och
+  underrubriken i kartorna. Ett tal fungerar som förut. Samma argument som i funcVGR.
+* `text_format = "marquee"` i alla diagram: markdown i rubrik, underrubrik, källa och
+  axelrubriker, t.ex. `"Skillnaden mellan {.#AF4278 **kvinnor**} och {.#006298 **män**}"`,
+  `*kursiv*` och `CO{.sub 2}`. Formateringen följer med till PNG och SVG och syns inte i
+  filnamn, tooltip och skärmläsartext. Listor, markdown-rubriker, bilder och formler tolkas
+  inte. Kräver paketet marquee.
 * `func_d3_ladagram()` (även under namnet `func_d3_boxplot()`): nytt interaktivt
   lådagram med samma parametrar och samma lådor som `func_graf_ladagram()` i funcVGR
   (grupper, liggande lådor, medelvärde, punkter, medianetiketter och referenslinjer).

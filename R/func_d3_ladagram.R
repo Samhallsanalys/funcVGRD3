@@ -212,6 +212,7 @@ func_d3_ladagram <- function(
   grid_minor_color = "#f2f2f2",
   grid_major_width = 0.5,
   grid_minor_width = 0.25,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 
@@ -411,13 +412,14 @@ func_d3_ladagram_bygg <- function(p) {
     text_scale = p$text_scale,
     empty = nrow(df) == 0,
     width = p$width, height = p$height, font = func_d3_typsnitt(p$font),
-    text = list(title = func_d3_rader(p$title, p$title_width),
-                subtitle = func_d3_rader(p$subtitle, p$subtitle_width),
-                caption = func_d3_rader(p$caption),
+    text = list(title = func_d3_rader(p$title, p$title_width, p$text_format),
+                subtitle = func_d3_rader(p$subtitle, p$subtitle_width, p$text_format),
+                caption = func_d3_rader(p$caption, NULL, p$text_format),
                 title_size = func_d3_pt_till_px(p$title_size),
                 subtitle_size = func_d3_pt_till_px(p$subtitle_size),
                 caption_size = func_d3_pt_till_px(p$caption_size),
-                x_axis_title = p$x_axis_title, y_axis_title = p$y_axis_title,
+                x_axis_title = func_d3_enkeltext(p$x_axis_title, p$text_format),
+                y_axis_title = func_d3_enkeltext(p$y_axis_title, p$text_format),
                 axis_title_size = func_d3_pt_till_px(11 * p$text_scale),
                 x_axis_text_size = func_d3_pt_till_px(p$x_axis_text_size),
                 y_axis_text_size = func_d3_pt_till_px(p$y_axis_text_size),

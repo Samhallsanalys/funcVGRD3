@@ -299,6 +299,7 @@
     // -------------------------------------------------------------------------
     var m = spec.margin;
     var box = { x0: m.l, y0: m.t, x1: W - m.r, y1: H - m.b };
+    vgrD3.autoWrap(svg, spec, box);
 
     var titleY = box.y0 + (T.title.length ? T.title_margin_top : 0);
     var titleH = T.title.length * T.title_size * 1.2;
@@ -880,7 +881,12 @@
       // Förändringsläget med ett annat startår än det R skrev in i underrubriken
       if (ms.subtitle_from != null && ms.subtitle_from !== ms.from_year) {
         var fran = ms.subtitle_from + "-" + state.year, till = ms.from_year + "-" + state.year;
-        lines = lines.map(function (l) { return String(l).split(fran).join(till); });
+        lines = lines.map(function (l) {
+          if (!l.r) return String(l).split(fran).join(till);
+          var ny = new String(String(l).split(fran).join(till));   // jshint ignore:line
+          ny.r = l.r.map(function (b) { return Object.assign({}, b, { t: b.t.split(fran).join(till) }); });
+          return ny;
+        });
       }
       vgrD3.textBlock(subG, lines, { x: titleX, y: subTop, size: T.subtitle_size, font: font, lineHeight: 1.25 });
     }

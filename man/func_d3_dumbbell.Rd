@@ -119,6 +119,7 @@ func_d3_dumbbell(
   grid_major_width = 0.5,
   grid_minor_width = 0.3,
   tooltip_unit_change = NULL,
+  text_format = "plain",
   .rendera = FALSE
 )
 }
@@ -181,7 +182,9 @@ förklaring, panelrubriker och etiketter). 1 = storlekarna som de är angivna, t
 \item{title_text_size}{Alias för \code{title_size} (bakåtkompatibilitet). Vinner om den
 anges.}
 
-\item{title_width}{Antal tecken innan rubriken radbryts.}
+\item{title_width}{Antal tecken innan rubriken radbryts, eller \code{"auto"}: rubriken,
+källan (\code{caption}) och axelrubrikerna radbryts efter diagrammets bredd i webbläsaren.
+\verb{\\n} i texten ger en egen radbrytning.}
 
 \item{subtitle}{Underrubrik. \code{NULL} (standard) ger ingen underrubrik.}
 
@@ -396,7 +399,8 @@ krymper för att få plats i fönstret.}
 
 \item{height}{Diagrammets höjd i pixlar.}
 
-\item{subtitle_width}{Antal tecken innan underrubriken radbryts. Egna radbrytningar
+\item{subtitle_width}{Antal tecken innan underrubriken radbryts, eller \code{"auto"} för
+radbrytning efter diagrammets bredd. Egna radbrytningar
 (\verb{\\n}) behålls. \code{NULL} ger ingen radbrytning (som före version 0.15.0).}
 
 \item{point_size_column}{Kolumn med ett tal per kategori och period som styr punktens
@@ -447,6 +451,11 @@ som andelar.}
 \code{" procentenheter"} när värdena är andelar i procent: skillnaden mellan två andelar
 är procentenheter, inte procent. \code{NULL} (standard) ger samma enhet som
 \code{tooltip_unit}, eller " procentenheter" med \code{y_axis_format = "percent"}.}
+
+\item{text_format}{\code{"plain"} (standard) visar rubrikerna som de är skrivna. \code{"marquee"}
+tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
+\verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
+\verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

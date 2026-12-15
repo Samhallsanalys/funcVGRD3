@@ -78,6 +78,11 @@ bestämmer tooltipens rubrik (t.ex. "År 2020") och `grid_*` stödlinjernas fär
 tjocklek. De fyra finns också i stapel- och ytdiagrammet, och `y_axis_format` och `grid_*`
 i hanteldiagrammet.
 
+Med `title_width = "auto"` och `subtitle_width = "auto"` radbryts rubrikerna efter
+diagrammets bredd, och `text_format = "marquee"` tolkar markdown i dem, t.ex. färgade ord
+som ersätter förklaringen (se `?d3_labs`). Argumenten finns i alla diagram och kartor och
+fungerar som i funcVGR.
+
 ### Ytdiagram
 
 `func_d3_ytdiagram()` ritar staplade ytor, en per grupp, med samma argument som

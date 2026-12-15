@@ -57,7 +57,9 @@
 #' @param title_size Rubrikens teckenstorlek i punkter.
 #' @param title_text_size Alias för `title_size` (bakåtkompatibilitet). Vinner om den
 #'   anges.
-#' @param title_width Antal tecken innan rubriken radbryts.
+#' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken,
+#'   källan (`caption`) och axelrubrikerna radbryts efter diagrammets bredd i webbläsaren.
+#'   `\n` i texten ger en egen radbrytning.
 #' @param subtitle Underrubrik. `NULL` (standard) ger ingen underrubrik.
 #' @param subtitle_text_size Underrubrikens teckenstorlek i punkter.
 #' @param x_axis_title Rubrik för x-axeln. `NULL` (standard) ger ingen rubrik.
@@ -195,7 +197,8 @@
 #' @param width Diagrammets bredd i pixlar. Diagrammen (utom kartorna)
 #'   krymper för att få plats i fönstret.
 #' @param height Diagrammets höjd i pixlar.
-#' @param subtitle_width Antal tecken innan underrubriken radbryts. Egna radbrytningar
+#' @param subtitle_width Antal tecken innan underrubriken radbryts, eller `"auto"` för
+#'   radbrytning efter diagrammets bredd. Egna radbrytningar
 #'   (`\n`) behålls. `NULL` ger ingen radbrytning (som före version 0.15.0).
 #' @param point_size_column Kolumn med ett tal per kategori och period som styr punktens
 #'   storlek, t.ex. gruppens andel av de sysselsatta, som text. Ytan är proportionell mot
@@ -234,6 +237,10 @@
 #'   `" procentenheter"` när värdena är andelar i procent: skillnaden mellan två andelar
 #'   är procentenheter, inte procent. `NULL` (standard) ger samma enhet som
 #'   `tooltip_unit`, eller " procentenheter" med `y_axis_format = "percent"`.
+#' @param text_format `"plain"` (standard) visar rubrikerna som de är skrivna. `"marquee"`
+#'   tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
+#'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
+#'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -424,6 +431,7 @@ func_d3_dumbbell <- function(
 
   # === D3: TOOLTIP ===
   tooltip_unit_change = NULL,
+  text_format = "plain",
   .rendera = FALSE
 ) {
 
@@ -629,14 +637,16 @@ func_d3_dumbbell_bygg <- function(p) {
     typ = "dumbbell", js_fil = "dumbbell",
     width = p$width, height = p$height, font = func_d3_typsnitt(p$font),
     horizontal = p$dumbbell_horizontal,
-    text = list(title = if (!is.null(p$title) && nchar(p$title) > p$title_width) func_d3_rader(p$title, p$title_width) else func_d3_rader(p$title),
+    text = list(title = func_d3_rader(p$title, if (is.numeric(p$title_width) && (p$text_format == "marquee" || isTRUE(nchar(p$title) > p$title_width))) p$title_width, p$text_format),
                 # subtitle_width radbryter varje rad för sig, så att egna "\n" behålls
-                subtitle = func_d3_rader(if (!is.null(p$subtitle)) func_d3_radbryt(paste(p$subtitle, collapse = "\n"), p$subtitle_width)),
-                caption = func_d3_rader(p$caption),
+                subtitle = if (p$text_format == "marquee" || func_d3_ar_auto(p$subtitle_width)) func_d3_rader(p$subtitle, p$subtitle_width, p$text_format)
+                  else func_d3_rader(if (!is.null(p$subtitle)) func_d3_radbryt(paste(p$subtitle, collapse = "\n"), p$subtitle_width)),
+                caption = func_d3_rader(p$caption, NULL, p$text_format),
                 title_size = func_d3_pt_till_px(p$title_size),
                 subtitle_size = func_d3_pt_till_px(p$subtitle_text_size),
                 caption_size = func_d3_pt_till_px(p$caption_size),
-                x_axis_title = p$x_axis_title, y_axis_title = p$y_axis_title,
+                x_axis_title = func_d3_enkeltext(p$x_axis_title, p$text_format),
+                y_axis_title = func_d3_enkeltext(p$y_axis_title, p$text_format),
                 axis_title_size = func_d3_pt_till_px(11 * p$text_scale), x_axis_title_angle = p$x_axis_title_angle,
                 x_axis_text_size = func_d3_pt_till_px(p$x_axis_text_size),
                 y_axis_text_size = func_d3_pt_till_px(p$y_axis_text_size),
