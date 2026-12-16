@@ -112,6 +112,46 @@ if (requireNamespace("chromote", quietly = TRUE) && nzchar(tryCatch(chromote::fi
     kontroll(sprintf("webbläsaren, %s 500 px: rubriken bruten, all text i bilden%s", n, if (length(r$utanfor)) paste0(" (", paste(r$utanfor, collapse = "; "), ")") else ""),
              identical(r$fel, "") && length(r$utanfor) == 0 && r$rader >= 2 && !grepl("[{}]|\\*\\*", r$label))
   }
+  # Facetter i alla diagramtyper: rubrikerna krockar inte med någon annan text, och SVG-filen är giltig XML
+  krock <- "(function(){var T=[].map.call(document.querySelectorAll('svg.vgr-d3-svg text'),function(t){return {t:t.textContent,r:t.getBoundingClientRect()};})
+    .filter(function(a){return a.r.width>0;}),R=/^(Skillnaden|Andel av|Andel sysselsatta|Källa|År för)/,ut=[];
+    T.forEach(function(a,i){if(R.test(a.t))T.forEach(function(b,j){if(i===j)return;var x=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),
+      y=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);if(x>2&&y>3)ut.push(a.t.slice(0,20)+' / '+b.t.slice(0,20));});});return ut;})()"
+  giltig <- "!new DOMParser().parseFromString(vgrD3.serializeSvg(document.querySelector('svg.vgr-d3-svg')),'image/svg+xml').querySelector('parsererror')"
+  f4 <- do.call(rbind, lapply(1:4, function(i) transform(d, reg = paste("Delregion", i), v = v + i)))
+  fb <- transform(f4[f4$ar > 2021, ], ar = as.character(ar)); fh <- transform(f4[f4$ar %in% c(2015, 2025), ], ar = as.character(ar))
+  Xf <- utils::modifyList(X, list(width = 700, height = 600, facet_var = "reg"))
+  facetter <- list(
+    linjediagram = list(func_d3_linjediagram, f4, x_value = "ar", y_value = "v", group = "kon"), ytdiagram = list(func_d3_ytdiagram, f4, x_value = "ar", y_value = "v", group = "kon"),
+    "en kolumn" = list(func_d3_linjediagram, f4, x_value = "ar", y_value = "v", group = "kon", facet_ncol = 1),
+    stapel = list(func_d3_stapeldiagram, fb, x_value = "ar", y_value = "v", group = "kon"), liggande = list(func_d3_stapeldiagram, fb, x_value = "ar", y_value = "v", group = "kon", horizontal = TRUE),
+    hantel = list(func_d3_dumbbell, fh, x_value = "kon", y_value = "v", group = "ar"), spridning = list(func_d3_spridningsdiagram, f4, x_value = "ar", y_value = "v"),
+    histogram = list(func_d3_histogram, f4, x_value = "v"), ladagram = list(func_d3_ladagram, f4, x_value = "kon", y_value = "v"),
+    cirkel = list(func_d3_cirkeldiagram, f4[f4$ar == 2025, ], x_value = "kon", y_value = "v"))
+  for (n in names(facetter)) {
+    arg <- if (n == "cirkel") Xf[!names(Xf) %in% c("x_axis_title", "y_axis_title")] else Xf
+    r <- tryCatch({ visa(do.call(facetter[[n]][[1]], c(facetter[[n]][-1], arg))); list(m = jsonlite::fromJSON(js(matt)), k = jsonlite::fromJSON(js(krock)), x = js(giltig)) },
+                  error = function(e) list(k = conditionMessage(e)))
+    kontroll(paste0("facetter, ", n, ": rubrikerna bryts, ryms och krockar inte", if (length(r$k)) paste0(" (", paste(r$k, collapse = "; "), ")") else ""),
+             length(r$k) == 0 && length(r$m$utanfor) == 0 && r$m$rader >= 2)
+    kontroll(paste0("facetter, ", n, ": SVG-filen är giltig XML"), identical(r$x, "true"))
+  }
+  # facet_title_wrap = "auto": panelrubrikerna ryms, krockar inte och behåller alla ord
+  lang <- c("Skaraborg", "Arbetsmarknadsdepartementsområdet", "Hela Västra Götalands län inklusive Göteborg", "Riket")
+  byt <- function(x) { x$reg <- factor(lang[as.integer(sub("\\D+", "", x$reg))], lang); x }
+  paneler <- "(function(){var T=[].filter.call(document.querySelectorAll('svg.vgr-d3-svg text'),function(t){return /^(Skara|Arbets|Hela|Riket)/.test(t.textContent);}),ut=[];
+    var r=T.map(function(t){return t.getBoundingClientRect();});r.forEach(function(a,i){r.forEach(function(b,j){if(j>i&&Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)ut.push('krock');});});
+    return {krock:ut.length,text:T.map(function(t){return t.children.length?[].map.call(t.children,function(s){return s.textContent;}).join('|'):t.textContent;})};})()"
+  for (n in names(facetter)) for (w in c(500, 900)) {
+    arg <- utils::modifyList(if (n == "cirkel") Xf[!names(Xf) %in% c("x_axis_title", "y_axis_title")] else Xf, list(width = w, facet_title_wrap = "auto"))
+    x <- facetter[[n]]; x[[2]] <- byt(x[[2]])
+    r <- tryCatch({ visa(do.call(x[[1]], c(x[-1], arg))); list(p = jsonlite::fromJSON(js(paneler)), m = jsonlite::fromJSON(js(matt))) }, error = function(e) list(p = list(krock = conditionMessage(e))))
+    hela <- gsub("-?[|]", "", gsub("([^-])[|]", "\\1 ", r$p$text))
+    kontroll(sprintf("panelrubriker \"auto\", %s %s px", n, w), identical(as.numeric(r$p$krock), 0) && setequal(hela, lang) && length(r$m$utanfor) == 0)
+  }
+  kontroll("hantel: facet_title_wrap som tal", { s <- spec(func_d3_dumbbell(byt(fh), x_value = "kon", y_value = "v", group = "ar", facet_var = "reg", facet_title_wrap = 20))
+    n <- unlist(s$facets$levels); length(n) == 4 && all(nchar(unlist(strsplit(n, "\n"))) <= 20) && startsWith(n[2], "Arbetsm") && is.null(s$facets$auto_title) })
+  kontroll("fel facet_title_wrap avbryter", avbryter(linje(facet_title_wrap = "bred"), "facet_title_wrap ska vara"))
   antal <- vapply(c(400, 700, 1300), function(w) {
     visa(func_d3_linjediagram(d, x_value = "ar", y_value = "v", title = rubrik, title_width = "auto", text_format = "marquee", font = "sans", width = w, height = 450))
     jsonlite::fromJSON(js(matt))$rader

@@ -351,6 +351,36 @@
     return Math.min(box.x1, Math.max(right, box.x0 + w));
   };
 
+  // Panelrubrikernas rader. Med facet_title_wrap = "auto" bryts de så att de ryms i maxW (panelens bredd), och ett ord
+  // som är bredare än så avstavas; annars bara vid "\n". Returnerar {lines(f), max: flest rader i någon panel}
+  vgrD3.panelTitles = function (svg, spec, maxW) {
+    var F = spec.facets, size = spec.text.facet_title_size, font = spec.font, map = new Map();
+    function matt(t) { return vgrD3.measureText(svg, t, size, font); }
+    function dela(ord) {   // "Arbetsmarknadsdepartementet" -> "Arbetsmarknads- departementet"
+      var ut = [];
+      while (ord.length > 3 && matt(ord) > maxW) {
+        var n = ord.length - 1;
+        while (n > 2 && matt(ord.slice(0, n) + "-") > maxW) n--;
+        if (ord.length - n < 3) n = Math.max(2, ord.length - 3);   // minst tre tecken på sista raden
+        ut.push(ord.slice(0, n) + "-");
+        ord = ord.slice(n);
+      }
+      return ut.concat(ord).join(" ");
+    }
+    F.levels.forEach(function (f) {
+      var rader = String(f).split("\n");
+      if (F.auto_title && maxW > 0) {
+        rader = rader.map(function (r) { return matt(r) <= maxW ? r : r.split(/ +/).map(dela).join(" "); });
+        rader = vgrD3.wrapLines(svg, rader, size, font, maxW);
+      }
+      map.set(String(f), rader);
+    });
+    return {
+      lines: function (f) { return map.get(String(f)) || String(f).split("\n"); },
+      max: d3.max(Array.from(map.values()), function (r) { return r.length; }) || 1
+    };
+  };
+
   // Axelrubrikens text, på en eller flera rader. axel = "x" (under panelen, raderna växer uppåt) eller
   // "y" (till vänster, raderna växer åt höger). Returnerar den extra plats raderna utöver den första tar.
   vgrD3.axisTitle = function (sel, text, spec, area, size, axel) {
@@ -600,7 +630,9 @@
     clone.style.removeProperty("width");
     clone.style.removeProperty("height");
     clone.style.removeProperty("max-width");
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(clone);
+    // Styrtecken (t.ex. avgränsaren i histogrammets data-key) är inte tillåtna i XML: filen gick inte att öppna
+    var xml = new XMLSerializer().serializeToString(clone).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + xml;
   };
 
   vgrD3.download = function (blob, filename) {

@@ -309,7 +309,6 @@
       // Panelrutnät (facet_grid med en kolumn: höjd efter antal kategorier)
       var n = F.levels.length, ncol = Math.min(F.ncol, n), nrow = Math.ceil(n / ncol);
       var sp = hasFacets ? 0.5 * LINES : 0;
-      var stripH = hasFacets ? T.facet_title_size * 1.2 + pt(8) : 0;
       var cellW = (area.x1 - area.x0 - (ncol - 1) * sp) / ncol;
 
       // Axelmått
@@ -317,6 +316,10 @@
       var valSize = HOR ? T.x_axis_text_size : T.y_axis_text_size;
       var catW = d3.max(state.order, function (c) { return vgrD3.measureText(svg, c, catSize, font); }) || 0;
       var bottomH = (HOR ? valSize : catSize) + pt(5);
+      // Vänsteraxeln: kategorinamnen när diagrammet ligger, annars värden (räknas nedan; här upp till sex tecken)
+      var axelW = (HOR ? catW : vgrD3.measureText(svg, "00 000", valSize, font)) + pt(4);
+      var titlar = vgrD3.panelTitles(svg, spec, (HOR ? !freeCats : !freeVals) ? cellW - axelW / ncol : cellW - axelW);
+      var stripH = hasFacets ? T.facet_title_size * (1.2 + 1.1 * (titlar.max - 1)) + pt(8) : 0;
       // Nederaxeln (x är aldrig fri) bara på paneler utan panel under sig, som ggplot facet_wrap/facet_grid.
       // Rader utan någon sådan panel får inget utrymme för axeltext
       function bottomLabels(i) { return !hasFacets || i + ncol >= n; }
@@ -415,7 +418,9 @@
         var grid = g.select(".vgr-grid");
         grid.selectAll("*").remove();
         if (hasFacets) {
-          grid.append("text").attr("x", (rect.x0 + rect.x1) / 2).attr("y", cy + T.facet_title_size).attr("text-anchor", "middle")
+          if (titlar.max > 1) {
+            vgrD3.textBlock(grid, titlar.lines(pi.f), { x: (rect.x0 + rect.x1) / 2, y: cy + T.facet_title_size * 0.08, size: T.facet_title_size, font: font, lineHeight: 1.1 });
+          } else grid.append("text").attr("x", (rect.x0 + rect.x1) / 2).attr("y", cy + T.facet_title_size).attr("text-anchor", "middle")
             .style("font-size", T.facet_title_size + "px").style("font-family", font).text(pi.f);
           grid.append("rect").attr("x", rect.x0).attr("y", rect.y0).attr("width", rect.x1 - rect.x0).attr("height", rect.y1 - rect.y0)
             .attr("fill", "none").attr("stroke", "#cccccc").attr("stroke-width", 1.42);

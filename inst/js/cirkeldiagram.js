@@ -159,8 +159,9 @@
 
       var n = F.levels.length, ncol = Math.min(F.ncol, n), nrow = Math.ceil(n / ncol);
       var sp = hasFacets ? pt(12) : 0;
-      var stripH = hasFacets ? d3.max(F.levels, function (f) { return String(f).split("\n").length; }) * T.facet_title_size * 1.1 + pt(8) : 0;
       var cellW = (area.x1 - area.x0 - (ncol - 1) * sp) / ncol;
+      var titlar = vgrD3.panelTitles(svg, spec, cellW);
+      var stripH = hasFacets ? titlar.max * T.facet_title_size * 1.1 + pt(8) : 0;
       var cellH = (area.y1 - area.y0 - (nrow - 1) * sp) / nrow;
       var hasOutside = LB.show && LB.position !== "inside";
 
@@ -185,7 +186,7 @@
 
         var strip = g.select(".vgr-strip");
         strip.selectAll("*").remove();
-        if (hasFacets) vgrD3.textBlock(strip, String(f).split("\n"), { x: mx, y: cy, size: T.facet_title_size, font: font, lineHeight: 1.1 });
+        if (hasFacets) vgrD3.textBlock(strip, titlar.lines(f), { x: mx, y: cy, size: T.facet_title_size, font: font, lineHeight: 1.1 });
 
         var rows = rowsFor(f);
         var total = d3.sum(rows, function (r) { return r.v; });

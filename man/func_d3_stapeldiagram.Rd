@@ -297,8 +297,9 @@ oberoende skalor. Används bara när \code{facet_scales} inte anges uttryckligen
 
 \item{facet_title_size}{Panelrubrikernas teckenstorlek i punkter.}
 
-\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken; långa ord
-avstavas. \code{NULL} (standard) ger ingen radbrytning.}
+\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken, eller
+\code{"auto"} efter panelernas bredd i webbläsaren. Långa ord avstavas. \code{NULL} (standard)
+ger ingen radbrytning.}
 
 \item{bar_type}{Stapeltyp: \code{"grouped"} (sida vid sida), \code{"stacked"} (staplade) eller
 \code{"filled"} (100 \% staplade).}

@@ -251,7 +251,7 @@ func_d3_histogram_bygg <- function(p) {
 
   # --- Facetter och grupper (samma regler som func_graf_histogram) ---
   if (!is.null(facet_var)) {
-    if (!is.null(p$facet_title_wrap) && p$facet_title_wrap > 0)
+    if (is.numeric(p$facet_title_wrap) && p$facet_title_wrap > 0)
       df[[facet_var]] <- str_wrap(as.character(df[[facet_var]]), p$facet_title_wrap)
     # Saknad facett blir en egen panel "NA" sist, som facet_wrap (teckenvariabler behåller förekomstordningen)
     if (anyNA(as.character(df[[facet_var]]))) {

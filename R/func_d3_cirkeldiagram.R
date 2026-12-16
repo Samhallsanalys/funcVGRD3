@@ -28,8 +28,9 @@
 #' @param facet_ncol Antal kolumner med paneler. `NULL` (standard) räknas ut
 #'   automatiskt.
 #' @param facet_title_size Panelrubrikernas teckenstorlek i punkter.
-#' @param facet_title_wrap Radbryt panelrubrikerna efter så här många tecken; långa ord
-#'   avstavas. `NULL` (standard) ger ingen radbrytning.
+#' @param facet_title_wrap Radbryt panelrubrikerna efter så här många tecken, eller
+#'   `"auto"` efter panelernas bredd i webbläsaren. Långa ord avstavas. `NULL` (standard)
+#'   ger ingen radbrytning.
 #' @param title Huvudrubrik. `NULL` (standard) ger ingen rubrik.
 #' @param title_width Antal tecken innan rubriken radbryts, eller `"auto"`: rubriken
 #'   och källan (`caption`) radbryts efter diagrammets bredd i webbläsaren.
@@ -326,7 +327,7 @@ func_d3_cirkeldiagram_bygg <- function(p) {
   }
 
   # --- Facet text wrapping (same rules as func_graf_linjediagram) ---
-  if (!is.null(facet_var) && !is.null(p$facet_title_wrap) && p$facet_title_wrap > 0) {
+  if (!is.null(facet_var) && is.numeric(p$facet_title_wrap) && p$facet_title_wrap > 0) {
     bredd <- p$facet_title_wrap
     df[[facet_var]] <- vapply(as.character(df[[facet_var]]), function(t) {
       w <- str_wrap(t, bredd)

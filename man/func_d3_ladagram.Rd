@@ -193,8 +193,9 @@ automatiskt.}
 
 \item{facet_title_size}{Panelrubrikernas teckenstorlek i punkter.}
 
-\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken; långa ord
-avstavas. \code{NULL} (standard) ger ingen radbrytning.}
+\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken, eller
+\code{"auto"} efter panelernas bredd i webbläsaren. Långa ord avstavas. \code{NULL} (standard)
+ger ingen radbrytning.}
 
 \item{title}{Huvudrubrik. \code{NULL} (standard) ger ingen rubrik.}
 

@@ -246,8 +246,6 @@
       var ncol = Math.min(F.ncol, n), nrow = Math.ceil(n / ncol);
       var sx = hasFacets ? (F.wrapped ? 0.3 : 0.6) * LINES : 0;
       var sy = hasFacets ? (F.wrapped ? 0.2 : 0.8) * LINES : 0;
-      var stripLines = d3.max(F.levels, function (f) { return String(f).split("\n").length; });
-      var stripH = hasFacets ? stripLines * T.facet_title_size * 0.9 + pt(F.wrapped ? 14 : 16) : 0;
       var xAxisH = T.x_axis_text_size + pt(5);
 
       // Axelbredd: bredaste y-etiketten i någon panel, så att panelerna linjerar
@@ -264,6 +262,8 @@
       var cellW = (area.x1 - area.x0 - (ncol - 1) * sx) / ncol;
       var cellH = (area.y1 - area.y0 - (nrow - 1) * sy) / nrow;
       var panelW = (area.x1 - area.x0 - yAxisW - (ncol - 1) * sx) / ncol;
+      var titlar = vgrD3.panelTitles(svg, spec, leftShared ? panelW : cellW - yAxisW);
+      var stripH = hasFacets ? titlar.max * T.facet_title_size * 0.9 + pt(F.wrapped ? 14 : 16) : 0;
 
       F.levels.forEach(function (f, i) {
         var col = i % ncol, row = Math.floor(i / ncol);
@@ -271,7 +271,7 @@
         var rect = { x0: cx + yAxisW, y0: cy + stripH, x1: cx + cellW, y1: cy + cellH - xAxisH };
         if (leftShared) { rect.x0 = area.x0 + yAxisW + col * (panelW + sx); rect.x1 = rect.x0 + panelW; }
         if (hasFacets) {
-          vgrD3.textBlock(svg, String(f).split("\n"), {
+          vgrD3.textBlock(svg, titlar.lines(f), {
             x: (rect.x0 + rect.x1) / 2, y: cy + pt(F.wrapped ? 6 : 4), size: T.facet_title_size, font: font, lineHeight: 0.9
           });
         }

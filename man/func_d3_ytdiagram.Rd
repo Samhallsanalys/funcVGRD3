@@ -105,8 +105,9 @@ skalor.}
 
 \item{facet_title_size}{Panelrubrikernas teckenstorlek i punkter.}
 
-\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken; långa ord
-avstavas. \code{NULL} (standard) ger ingen radbrytning.}
+\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken, eller
+\code{"auto"} efter panelernas bredd i webbläsaren. Långa ord avstavas. \code{NULL} (standard)
+ger ingen radbrytning.}
 
 \item{area_type}{\code{"stacked"} (staplade ytor) eller \code{"filled"} (100 \%: varje grupps
 andel av summan vid x-värdet).}

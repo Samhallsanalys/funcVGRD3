@@ -241,6 +241,9 @@
 #'   tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
 #'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
 #'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
+#' @param facet_title_wrap Radbryt panelrubrikerna efter så här många tecken, eller
+#'   `"auto"` efter panelernas bredd i webbläsaren. Långa ord avstavas. `NULL` (standard)
+#'   ger ingen radbrytning.
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -432,6 +435,7 @@ func_d3_dumbbell <- function(
   # === D3: TOOLTIP ===
   tooltip_unit_change = NULL,
   text_format = "plain",
+  facet_title_wrap = NULL,
   .rendera = FALSE
 ) {
 
@@ -472,6 +476,8 @@ func_d3_dumbbell_bygg <- function(p) {
   if (!is.numeric(df[[y_value]])) stop(paste("Column", y_value, "must be numeric"))
   if (!is.null(p$point_size_column) && !is.numeric(df[[p$point_size_column]]))
     stop(paste("Column", p$point_size_column, "(point_size_column) must be numeric"))
+  if (!is.null(facet_var) && is.numeric(p$facet_title_wrap) && p$facet_title_wrap > 1)
+    df[[facet_var]] <- func_d3_bryt_panelrubriker(df[[facet_var]], p$facet_title_wrap)
   func_d3_kontrollera_yaxel(p)
   if (!p$legend_position %in% c("none", "top", "bottom", "left", "right"))
     stop("legend_position must be one of: right, left, top, bottom, none")

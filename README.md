@@ -156,6 +156,9 @@ Samma historik finns i NEWS.md och visas i R med `news(package = "funcVGRD3")`.
 
 #### Nytt
 
+* `facet_title_wrap = "auto"`: panelrubrikerna radbryts efter panelernas bredd i webbläsaren,
+  och ord som är bredare än panelen avstavas. `func_d3_dumbbell()` har fått argumentet
+  `facet_title_wrap` (ett tal eller `"auto"`).
 * Rubriker som radbryts efter diagrammets bredd: `title_width = "auto"` i alla diagram, och
   `subtitle_width = "auto"` där argumentet finns. Texten mäts i webbläsaren, så raderna stämmer
   med typsnittet som används, och en karta som ritas om i en ny bredd (t.ex. i mobilen) bryter
@@ -237,6 +240,8 @@ Samma historik finns i NEWS.md och visas i R med `news(package = "funcVGRD3")`.
 
 #### Rättat
 
+* `func_d3_histogram()`: SVG-filen innehöll ett otillåtet tecken och gick inte att öppna, och
+  PNG-knappen i diagrammet gav ingen fil.
 * Dataetiketter med flera rader (t.ex. `data_label_width` eller `data_label_column`) ritades
   ungefär en tredjedels rad för högt i alla diagram med etiketter; de står nu centrerade på
   sin plats.

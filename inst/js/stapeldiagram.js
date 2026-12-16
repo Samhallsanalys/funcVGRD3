@@ -516,9 +516,18 @@
       // Panelrutnät
       var n = F.levels.length, ncol = Math.min(F.ncol, n), nrow = Math.ceil(n / ncol);
       var sp = hasFacets ? 0.8 * LINES : 0;
-      var stripLines = d3.max(F.levels, function (f) { return String(f).split("\n").length; });
-      var stripH = hasFacets ? stripLines * T.facet_title_size * 1.05 + pt(16) : 0;
       var cellW = (area.x1 - area.x0 - (ncol - 1) * sp) / ncol;
+      // Vänsteraxeln (kategorinamn när staplarna ligger, annars värden) kan ändras lite när etiketterna får plats
+      // nedan, och det beror på höjden: räkna med axeln som den är här
+      var axelW = 0;
+      if (hasFacets && F.auto_title) {
+        var axelText = HOR ? [].concat.apply([], categoriesFor(rows).map(catTextLines))
+          : [].concat.apply([], (sharedY ? [domainBars] : F.levels.map(function (f) { return domainBars.filter(function (b) { return b.f === f; }); }))
+            .map(function (bars) { return valueTicks(d3.scaleLinear().domain(valueDomain(bars))).map(function (t) { return t.label; }); }));
+        axelW = pt(5) + (d3.max(axelText, function (t) { return vgrD3.measureText(svg, t, T.y_axis_text_size, font); }) || 0);
+      }
+      var titlar = vgrD3.panelTitles(svg, spec, (HOR ? sharedX : sharedY) ? cellW - axelW / ncol : cellW - axelW);
+      var stripH = hasFacets ? titlar.max * T.facet_title_size * 1.05 + pt(16) : 0;
       var cellH = (area.y1 - area.y0 - (nrow - 1) * sp) / nrow;
 
       // Per panel: kategorier, värdeomfång
@@ -625,7 +634,7 @@
         var grid = g.select(".vgr-grid");
         grid.selectAll("*").remove();
         if (hasFacets) {
-          vgrD3.textBlock(grid, String(pi.f).split("\n"), { x: (rect.x0 + rect.x1) / 2, y: cy + pt(4), size: T.facet_title_size, font: font, lineHeight: 1.05 });
+          vgrD3.textBlock(grid, titlar.lines(pi.f), { x: (rect.x0 + rect.x1) / 2, y: cy + pt(4), size: T.facet_title_size, font: font, lineHeight: 1.05 });
           grid.append("rect").attr("x", rect.x0).attr("y", rect.y0).attr("width", rect.x1 - rect.x0).attr("height", rect.y1 - rect.y0)
             .attr("fill", "none").attr("stroke", "#b3b3b3").attr("stroke-width", 0.85);
         }

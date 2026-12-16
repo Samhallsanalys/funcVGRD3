@@ -297,7 +297,7 @@ func_d3_ladagram_bygg <- function(p) {
 
   # --- Facetter och grupper (samma regler som func_graf_ladagram); saknad grupp/facett blir "NA" ---
   if (!is.null(facet_var)) {
-    if (!is.null(p$facet_title_wrap) && p$facet_title_wrap > 0)
+    if (is.numeric(p$facet_title_wrap) && p$facet_title_wrap > 0)
       df[[facet_var]] <- str_wrap(as.character(df[[facet_var]]), p$facet_title_wrap)
     if (anyNA(as.character(df[[facet_var]]))) {
       df[[facet_var]] <- if (is.factor(df[[facet_var]])) func_d3_na_som_niva(df[[facet_var]])

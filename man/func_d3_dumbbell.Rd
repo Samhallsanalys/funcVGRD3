@@ -120,6 +120,7 @@ func_d3_dumbbell(
   grid_minor_width = 0.3,
   tooltip_unit_change = NULL,
   text_format = "plain",
+  facet_title_wrap = NULL,
   .rendera = FALSE
 )
 }
@@ -456,6 +457,10 @@ som andelar.}
 tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
 \verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
 \verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
+
+\item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken, eller
+\code{"auto"} efter panelernas bredd i webbläsaren. Långa ord avstavas. \code{NULL} (standard)
+ger ingen radbrytning.}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

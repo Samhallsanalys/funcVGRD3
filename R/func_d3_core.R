@@ -162,6 +162,7 @@ func_d3_spec <- function(x) {
   # Texter som webbläsaren radbryter (title_width/subtitle_width = "auto")
   auto <- func_d3_rubrikauto(val, "subtitle_width" %in% giltiga)
   if (!is.null(auto) && !is.null(spec$text)) spec$text$auto <- auto
+  if ("facet_title_wrap" %in% giltiga && func_d3_ar_auto(val("facet_title_wrap")) && !is.null(spec$facets)) spec$facets$auto_title <- TRUE
   spec
 }
 

@@ -318,7 +318,7 @@ func_d3_spridningsdiagram_bygg <- function(p) {
 
   # --- Facetter: radbrytning och ordning som func_graf_spridningsdiagram ---
   if (!is.null(facet_var)) {
-    if (!is.null(p$facet_title_wrap) && p$facet_title_wrap > 0)
+    if (is.numeric(p$facet_title_wrap) && p$facet_title_wrap > 0)
       df[[facet_var]] <- str_wrap(as.character(df[[facet_var]]), p$facet_title_wrap)
     # Saknad facett blir en egen panel "NA" sist, som facet_wrap (teckenvariabler behåller förekomstordningen)
     if (anyNA(as.character(df[[facet_var]]))) {

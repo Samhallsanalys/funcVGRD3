@@ -400,8 +400,6 @@
       var ncol = Math.min(F.ncol, n), nrow = Math.ceil(n / ncol);
       var sx = hasFacets ? (F.wrapped ? 0.3 : 0.6) * LINES : 0;
       var sy = hasFacets ? (F.wrapped ? 0.2 : 0.8) * LINES : 0;
-      var stripLines = d3.max(F.levels, function (f) { return String(f).split("\n").length; });
-      var stripH = hasFacets ? stripLines * T.facet_title_size * 0.9 + pt(F.wrapped ? 14 : 16) : 0;
 
       // Samma y-skala för alla paneler (facet_same_y_scale) eller en per panel
       var shared = F.same_y ? yDomainFor(F.levels) : null;
@@ -413,6 +411,12 @@
       var xAxisH = (X.angle > 0 ? xLabW * Math.sin(rad) + T.x_axis_text_size * Math.cos(rad) : T.x_axis_text_size) + pt(5);
 
       var cellW = (area.x1 - area.x0 - (ncol - 1) * sx) / ncol;
+      // Y-axeln kan ändras lite när etiketterna får plats nedan, och det beror på höjden: räkna med axeln som den är här
+      var axelW = !F.auto_title ? 0 : pt(4) + (d3.max(domains, function (dom) {
+        return d3.max(yTicks(d3.scaleLinear().domain(dom)), function (t) { return vgrD3.measureText(svg, t.label, T.y_axis_text_size, font); });
+      }) || 0);
+      var titlar = vgrD3.panelTitles(svg, spec, F.same_y ? cellW - axelW / ncol : cellW - axelW);
+      var stripH = hasFacets ? titlar.max * T.facet_title_size * 0.9 + pt(F.wrapped ? 14 : 16) : 0;
       var cellH = (area.y1 - area.y0 - (nrow - 1) * sy) / nrow;
 
       // Plats i y-led för etiketter utan repel (panelens höjd är känd här): delad skala breddas efter alla
@@ -451,7 +455,7 @@
           rect.x1 = rect.x0 + panelW;
         }
         if (hasFacets) {
-          vgrD3.textBlock(svg, String(f).split("\n"), {
+          vgrD3.textBlock(svg, titlar.lines(f), {
             x: (rect.x0 + rect.x1) / 2, y: cy + pt(F.wrapped ? 6 : 4),
             size: T.facet_title_size, font: font, lineHeight: 0.9
           });

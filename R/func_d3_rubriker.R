@@ -10,7 +10,7 @@ func_d3_ar_auto <- function(bredd) identical(bredd, "auto")
 
 # Kontrollerar argumenten. val() ger ett arguments värde (angivet eller standard), NULL om det saknas
 func_d3_kontrollera_rubriker <- function(val) {
-  for (n in c("title_width", "subtitle_width")) {
+  for (n in c("title_width", "subtitle_width", "facet_title_wrap")) {
     if (is.character(val(n)) && !func_d3_ar_auto(val(n))) stop("vgr_D3: ", n, " ska vara ett tal eller \"auto\".", call. = FALSE)
   }
   f <- val("text_format")
@@ -115,4 +115,18 @@ func_d3_enkeltext <- function(text, format = "plain") {
 func_d3_ren_text <- function(text, format = "plain") {
   if (format != "marquee" || func_d3_tom_text(text)) return(text)
   paste(vapply(func_d3_rika_rader(text), `[[`, "", "t"), collapse = " ")
+}
+
+# Panelrubriker brutna efter antal tecken, med avstavning av längre ord. Faktorer behåller sin ordning.
+# Samma regler som panel_bryt_tecken() i funcVGR
+func_d3_bryt_panelrubriker <- function(x, bredd) {
+  bryt <- function(text) vapply(text, function(t) {
+    if (is.na(t)) return(NA_character_)
+    b <- stringr::str_wrap(t, width = bredd)
+    if (all(nchar(strsplit(b, "\n")[[1]]) <= bredd)) return(b)
+    start <- seq(1, nchar(t), bredd - 1)
+    delar <- substring(t, start, start + bredd - 2)
+    paste0(delar, c(rep("-", length(delar) - 1), ""), collapse = "\n")
+  }, character(1), USE.NAMES = FALSE)
+  if (is.factor(x)) { levels(x) <- bryt(levels(x)); x } else bryt(as.character(x))
 }
