@@ -407,6 +407,9 @@ d3_facet      <- function(...) func_d3_prefixa(list(...), "facet_")             
 #' hantel-, spridnings- och lådagram samt histogram. `title_width = "auto"` radbryter
 #' texterna efter diagrammets bredd och `text_format = "marquee"` tolkar markdown i dem.
 #'
+#' `alt` (eller det fullständiga namnet `alt_text`) är diagrammets alternativtext, som
+#' skärmläsare läser upp i stället för rubriken, som `labs(alt = ...)` i ggplot2.
+#'
 #' @param ... Texter med diagramfunktionens fullständiga parameternamn, t.ex. `title =
 #'   "Arbetslöshet"`. Alla måste vara namngivna.
 #'

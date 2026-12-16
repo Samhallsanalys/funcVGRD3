@@ -1,7 +1,7 @@
 Package: funcVGRD3
 Type: Package
 Title: Interaktiva D3-diagram och kartor i VGR:s grafiska profil
-Version: 0.15.0
+Version: 0.16.0
 Authors@R: c(
     person(
       "Christian", "Lindell",
@@ -33,7 +33,7 @@ Suggests: chromote, knitr, marquee (>= 1.2.0),
         rmarkdown, systemfonts, webshot2
 VignetteBuilder: knitr
 Roxygen: list(markdown = TRUE)
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 NeedsCompilation: no
 Packaged: 2026-10-20 14:46:47 UTC; chrli81
 Author: Christian Lindell [aut, cre],

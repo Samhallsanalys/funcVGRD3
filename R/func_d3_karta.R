@@ -332,6 +332,10 @@
 #'   tolkar markdown i rubrik, underrubrik och källa (kräver paketet marquee):
 #'   `**fet**`, `*kursiv*`, `{.red färgad}`, `{.#AF4278 färgad}`, `CO{.sub 2}` och
 #'   `m{.sup 2}`. Listor, markdown-rubriker, bilder och formler tolkas inte.
+#' @param alt_text Alternativtext som skärmläsare läser upp i stället för diagrammet: en eller
+#'   ett par meningar om vad diagrammet visar, t.ex. de viktigaste värdena. Text, inte markdown.
+#'   NULL (standard) använder rubriken. I Quarto och R Markdown används chunkens ig-alt
+#'   (ig.alt) när lt_text inte anges. Kan också anges med d3_labs(alt = "...").
 #' @param .rendera Intern. `TRUE` bygger diagrammet och används när objektet skrivs ut.
 #'   Ändra inte.
 #'
@@ -558,6 +562,7 @@ func_d3_karta <- function(
   resize_max = NULL,
   resize_keep_scale = TRUE,
   text_format = "plain",
+  alt_text = NULL,
   .rendera = FALSE
 ) {
 

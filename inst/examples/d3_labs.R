@@ -17,6 +17,11 @@ if (interactive()) p1   # visas i RStudio:s Viewer
 p2 <- p1 + d3_labs(title = "Ny rubrik", subtitle = NULL)
 if (interactive()) p2
 
+# Alternativtext som skärmläsare läser upp i stället för rubriken
+p1_alt <- p1 + d3_labs(alt = paste("Linjediagram över arbetslösheten 2015–2024. Västra Götaland",
+                                   "ligger under riket hela perioden, mest 2021."))
+if (interactive()) p1_alt
+
 # Rubriken radbryts efter diagrammets bredd, och de färgade orden ersätter förklaringen
 # (text_format = "marquee" kräver paketet marquee)
 if (requireNamespace("marquee", quietly = TRUE)) {

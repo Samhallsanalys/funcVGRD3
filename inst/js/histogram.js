@@ -24,7 +24,7 @@
     var controls = vgrD3.controls(el, font);
     var svg = root.append("svg").attr("class", "vgr-d3-svg")
       .attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H)
-      .attr("role", "img").attr("aria-label", (T.title && T.title.join(" ")) || "Histogram")
+      .attr("role", "img").attr("aria-label", spec.alt || (T.title && T.title.join(" ")) || "Histogram")
       .attr("font-family", font)
       .style("width", "100%").style("height", "auto").style("display", "block");
     var tip = vgrD3.tooltip(el, font);

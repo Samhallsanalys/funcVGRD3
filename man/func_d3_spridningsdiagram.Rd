@@ -91,6 +91,7 @@ func_d3_spridningsdiagram(
   grid_major_width = 0.5,
   grid_minor_width = 0.25,
   text_format = "plain",
+  alt_text = NULL,
   .rendera = FALSE
 )
 
@@ -180,6 +181,7 @@ func_d3_scatterplot(
   grid_major_width = 0.5,
   grid_minor_width = 0.25,
   text_format = "plain",
+  alt_text = NULL,
   .rendera = FALSE
 )
 }
@@ -409,6 +411,11 @@ det inte får plats.}
 tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet marquee):
 \verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
 \verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
+
+\item{alt_text}{Alternativtext som skärmläsare läser upp i stället för diagrammet: en eller
+ett par meningar om vad diagrammet visar, t.ex. de viktigaste värdena. Text, inte markdown.
+NULL (standard) använder rubriken. I Quarto och R Markdown används chunkens �ig-alt
+(�ig.alt) när �lt_text inte anges. Kan också anges med d3_labs(alt = "...").}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

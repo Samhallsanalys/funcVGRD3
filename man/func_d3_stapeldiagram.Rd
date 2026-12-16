@@ -135,6 +135,7 @@ func_d3_stapeldiagram(
   tooltip_x_format = NULL,
   legend_reverse = FALSE,
   text_format = "plain",
+  alt_text = NULL,
   .rendera = FALSE
 )
 
@@ -268,6 +269,7 @@ func_d3_barchart(
   tooltip_x_format = NULL,
   legend_reverse = FALSE,
   text_format = "plain",
+  alt_text = NULL,
   .rendera = FALSE
 )
 }
@@ -665,6 +667,11 @@ tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet 
 \verb{**fet**}, \verb{*kursiv*}, \verb{\{.red färgad\}}, \verb{\{.#AF4278 färgad\}}, \verb{CO\{.sub 2\}} och
 \verb{m\{.sup 2\}}. Listor, markdown-rubriker, bilder och formler tolkas inte.}
 
+\item{alt_text}{Alternativtext som skärmläsare läser upp i stället för diagrammet: en eller
+ett par meningar om vad diagrammet visar, t.ex. de viktigaste värdena. Text, inte markdown.
+NULL (standard) använder rubriken. I Quarto och R Markdown används chunkens �ig-alt
+(�ig.alt) när �lt_text inte anges. Kan också anges med d3_labs(alt = "...").}
+
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}
 }
@@ -772,11 +779,19 @@ p7 <- func_d3_stapeldiagram(syss[syss$ar == 2024, ], x_value = "kommun", y_value
                             reverse_categories = TRUE, legend_reverse = TRUE)
 if (interactive()) p7
 
+# Alternativtext som skärmläsare läser upp i stället för rubriken. I Quarto och
+# R Markdown kan den i stället anges med chunkens fig-alt.
+p8 <- func_d3_stapeldiagram(andel, x_value = "ar", y_value = "andel", y_axis_format = "percent",
+                            title = "Andelen har ökat sedan 2014",
+                            alt_text = "Stapeldiagram där andelen ökar från 71 procent 2014 till 76 procent 2024.")
+if (interactive()) p8
+
 # Spara alla diagram ovan i samma fristående HTML-fil (här i en temporär katalog).
 # Namnen i listan blir rubriker i filen.
 func_d3_spara(list("Stapeldiagram" = p1, "Sorterat med markerad kommun" = p2,
                    "Per kön med år i rullista" = p3, "Liggande, staplade staplar" = p4,
-                   "Egen etikettext" = p5, "Andelar och år" = p6, "Första kategorin överst" = p7),
+                   "Egen etikettext" = p5, "Andelar och år" = p6, "Första kategorin överst" = p7,
+                   "Med alternativtext" = p8),
               tempfile(fileext = ".html"))
 }
 \seealso{

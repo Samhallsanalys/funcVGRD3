@@ -104,7 +104,8 @@ func_d3_namnalias <- list(
   bar_line_color             = "area_line_color",                   # stapel | yt (kantlinjen)
   area_line_color            = "bar_line_color",
   bar_line_width             = "area_line_width",
-  area_line_width            = "bar_line_width"
+  area_line_width            = "bar_line_width",
+  alt                        = "alt_text"                           # d3_labs(alt = ...) som labs(alt = ...) i ggplot2
 )
 
 # Byter ut alias mot det namn diagramtypen faktiskt använder
@@ -159,6 +160,13 @@ func_d3_spec <- function(x) {
   val <- function(n) if (n %in% names(params)) params[[n]] else eval(formals(fn)[[n]], environment(fn))
   func_d3_kontrollera_rubriker(val)
   spec <- do.call(fn, c(params, list(.rendera = TRUE)))
+  # Alternativtext för skärmläsare (aria-label på diagrammet); utan den används rubriken
+  alt <- if ("alt_text" %in% giltiga) val("alt_text")
+  if (!is.null(alt)) {
+    if (!is.character(alt) || length(alt) != 1 || is.na(alt))
+      stop("vgr_D3: alt_text ska vara en text (en teckensträng).")
+    if (nzchar(alt)) spec$alt <- alt
+  }
   # Texter som webbläsaren radbryter (title_width/subtitle_width = "auto")
   auto <- func_d3_rubrikauto(val, "subtitle_width" %in% giltiga)
   if (!is.null(auto) && !is.null(spec$text)) spec$text$auto <- auto
@@ -246,12 +254,24 @@ print.vgr_d3 <- function(x, ...) {
   invisible(x)
 }
 
+# I Quarto och R Markdown blir chunkens fig-alt (fig.alt) diagrammets alternativtext, som för
+# vanliga figurer, när alt_text inte är angivet. Med flera diagram i samma chunk används den
+# bara om den är en enda text.
+func_d3_chunk_alt <- function(x) {
+  alt <- knitr::opts_current$get("fig.alt")
+  if (is.null(x$typ) || !"alt_text" %in% x$giltiga) return(x)
+  if (!is.null(x$params[["alt_text"]]) || !is.null(x$params[["alt"]])) return(x)
+  if (is.character(alt) && length(alt) == 1 && !is.na(alt) && nzchar(alt)) x$params[["alt_text"]] <- alt
+  x
+}
+
 # Används av knitr/Quarto när objektet skrivs ut i ett dokument. R Markdown och Quarto tar
 # hand om JavaScript-beroendena. "Run examples" i hjälpen kör däremot knitr så att HTML skrivs
 # direkt (out.format "html"), och då kommer beroendena aldrig med på sidan; där bäddas de in.
 #' @exportS3Method knitr::knit_print
 #' @noRd
 knit_print.vgr_d3 <- function(x, ...) {
+  x <- func_d3_chunk_alt(x)
   if (identical(knitr::opts_knit$get("out.format"), "html")) return(func_d3_knit_inbaddat(x))
   knitr::knit_print(htmltools::browsable(func_d3_html(x)), ...)
 }

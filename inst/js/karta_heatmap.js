@@ -19,7 +19,7 @@
     var controls = vgrD3.controls(el, font);
     var svg = root.append("svg").attr("class", "vgr-d3-svg")
       .attr("width", W).attr("height", H).attr("viewBox", "0 0 " + W + " " + H)
-      .attr("role", "img").attr("aria-label", (T.title && T.title.join(" ")) || "Täthetskarta")
+      .attr("role", "img").attr("aria-label", spec.alt || (T.title && T.title.join(" ")) || "Täthetskarta")
       .attr("font-family", font).style("display", "block");
     var tip = vgrD3.tooltip(el, font);
 

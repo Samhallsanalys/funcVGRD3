@@ -83,6 +83,11 @@ diagrammets bredd, och `text_format = "marquee"` tolkar markdown i dem, t.ex. f�
 som ersätter förklaringen (se `?d3_labs`). Argumenten finns i alla diagram och kartor och
 fungerar som i funcVGR.
 
+Skärmläsare läser upp rubriken som diagrammets text. Med `alt_text` (eller
+`d3_labs(alt = "...")`) skriver du i stället en alternativtext som säger vad diagrammet visar,
+t.ex. de viktigaste värdena. I Quarto och R Markdown räcker chunkens `fig-alt`: den används
+när `alt_text` inte anges, som för vanliga figurer.
+
 ### Ytdiagram
 
 `func_d3_ytdiagram()` ritar staplade ytor, en per grupp, med samma argument som

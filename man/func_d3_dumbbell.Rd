@@ -121,6 +121,7 @@ func_d3_dumbbell(
   tooltip_unit_change = NULL,
   text_format = "plain",
   facet_title_wrap = NULL,
+  alt_text = NULL,
   .rendera = FALSE
 )
 }
@@ -461,6 +462,11 @@ tolkar markdown i rubrik, underrubrik, källa och axelrubriker (kräver paketet 
 \item{facet_title_wrap}{Radbryt panelrubrikerna efter så här många tecken, eller
 \code{"auto"} efter panelernas bredd i webbläsaren. Långa ord avstavas. \code{NULL} (standard)
 ger ingen radbrytning.}
+
+\item{alt_text}{Alternativtext som skärmläsare läser upp i stället för diagrammet: en eller
+ett par meningar om vad diagrammet visar, t.ex. de viktigaste värdena. Text, inte markdown.
+NULL (standard) använder rubriken. I Quarto och R Markdown används chunkens �ig-alt
+(�ig.alt) när �lt_text inte anges. Kan också anges med d3_labs(alt = "...").}
 
 \item{.rendera}{Intern. \code{TRUE} bygger diagrammet och används när objektet skrivs ut.
 Ändra inte.}

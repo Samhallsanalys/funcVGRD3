@@ -22,6 +22,9 @@ Lagret tar egentligen vilka parametrar som helst med fullständiga namn, precis 
 \code{subtitle}, \code{caption} och \code{legend_title}; axeltitlarna finns i linje-, yt-, stapel-,
 hantel-, spridnings- och lådagram samt histogram. \code{title_width = "auto"} radbryter
 texterna efter diagrammets bredd och \code{text_format = "marquee"} tolkar markdown i dem.
+
+\code{alt} (eller det fullständiga namnet \code{alt_text}) är diagrammets alternativtext, som
+skärmläsare läser upp i stället för rubriken, som \code{labs(alt = ...)} i ggplot2.
 }
 \examples{
 arbl <- data.frame(
@@ -42,6 +45,11 @@ if (interactive()) p1   # visas i RStudio:s Viewer
 # Ett senare d3_labs() byter en text, och NULL tar bort en
 p2 <- p1 + d3_labs(title = "Ny rubrik", subtitle = NULL)
 if (interactive()) p2
+
+# Alternativtext som skärmläsare läser upp i stället för rubriken
+p1_alt <- p1 + d3_labs(alt = paste("Linjediagram över arbetslösheten 2015–2024. Västra Götaland",
+                                   "ligger under riket hela perioden, mest 2021."))
+if (interactive()) p1_alt
 
 # Rubriken radbryts efter diagrammets bredd, och de färgade orden ersätter förklaringen
 # (text_format = "marquee" kräver paketet marquee)

@@ -244,6 +244,7 @@ func_d3_spridningsdiagram <- function(
   grid_major_width = 0.5,
   grid_minor_width = 0.25,
   text_format = "plain",
+  alt_text = NULL,
   .rendera = FALSE
 ) {
 

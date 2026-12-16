@@ -152,6 +152,16 @@ för hand.
 
 Samma historik finns i NEWS.md och visas i R med `news(package = "funcVGRD3")`.
 
+### 0.16.0 (2026-12-16)
+
+#### Nytt
+
+* lt_text i alla diagram och kartor: en alternativtext som skärmläsare läser upp i stället
+  för rubriken, t.ex. en mening om vad diagrammet visar. Kan också anges med
+  d3_labs(alt = "..."), som labs(alt = ...) i ggplot2. Texten följer med när diagrammet
+  sparas som SVG med unc_d3_spara().
+* I Quarto och R Markdown blir chunkens ig-alt diagrammets alternativtext när lt_text
+  inte anges, som för vanliga figurer.
 ### 0.15.0 (2026-11-26)
 
 #### Nytt
